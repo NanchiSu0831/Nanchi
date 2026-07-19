@@ -235,15 +235,15 @@ const sceneLibrary = {
       <g id="p2Arm">
         ${renderMechanicalJoint({ x: 194, y: 292, radius: 34, type: "shoulder", connectorId: "desktop-arm-shoulder" })}
         <g id="p2UpperLink">
-          <rect x="209" y="218" width="128" height="36" rx="17" transform="rotate(-28 209 218)" class="svg-metal" />
-          <path d="M209 280C246 263 286 239 318 225" class="svg-cable-guide" />
+          <rect x="194" y="274" width="153" height="36" rx="17" transform="rotate(-28.5 194 292)" class="svg-metal" />
+          <path d="M203 286C244 269 286 241 322 223" class="svg-cable-guide" />
         </g>
         <g id="p2ForeLink">
           ${renderMechanicalJoint({ x: 328, y: 220, radius: 26, type: "elbow", connectorId: "phase1-elbow" })}
-          <rect x="340" y="211" width="112" height="32" rx="15" transform="rotate(20 340 211)" class="svg-metal" />
+          <rect x="328" y="204" width="128" height="32" rx="15" transform="rotate(15 328 220)" class="svg-metal" />
           ${renderMechanicalJoint({ x: 451, y: 253, radius: 23, type: "elbow" })}
           <g id="p2WristLink">
-            <rect x="469" y="241" width="80" height="28" rx="13" transform="rotate(-18 469 241)" class="svg-metal" />
+            <rect x="451" y="239" width="101" height="28" rx="13" transform="rotate(-15 451 253)" class="svg-metal" />
             ${renderMechanicalJoint({ x: 548, y: 226, radius: 18, type: "wrist", connectorId: "phase1-wrist-tool" })}
             ${renderDexterousHand({ id: "p2Hand", x: 570, y: 219, scale: .45, connectorId: "phase1-wrist-tool" })}
           </g>
@@ -504,12 +504,12 @@ function createToolEcosystemChapter() {
       { at: .97, label: "工具生态任务稳定运行" }
     ],
     issues: [
-      { icon: "📐", category: "标定", title: "工具中心点自动标定", why: "工具更换后末端坐标 TCP、接触方向和相机外参都会变化，旧轨迹不能直接复用。", solution: "模块身份证提供标称 TCP；通过定位销基准、视觉靶和受控探测完成自动校正。", x: 450, y: 126, time: 72 },
-      { icon: "⚖️", category: "载荷", title: "工具重量与负载限制", why: "不同工具会改变手臂的质量、质心、可达范围和加速度上限。", solution: "连接时读取重量、惯量、最大力矩和姿态限制，并将其写入运动规划约束。", x: 524, y: 164, time: 68 },
-      { icon: "🧠", category: "软件", title: "技能自动加载", why: "夹爪搬运、灵巧手输入和专用工具操作需要不同的控制策略与失败恢复逻辑。", solution: "按经过认证的模块版本匹配技能包、参数模板和自检流程。", x: 609, y: 126, time: 78 },
-      { icon: "🛡️", category: "安全", title: "工具安全权限", why: "安装成功不等于可以执行高力、高速或人员附近的操作。", solution: "系统依据工具类型、载体状态、任务区域和操作等级逐级开放权限。", x: 613, y: 194, time: 84 },
-      { icon: "🧰", category: "定位", title: "工具架定位", why: "工具架与腕部接口必须具备重复定位基准，才能保证卸载和取用可靠。", solution: "工具架使用锥面、视觉标记和到位传感器确认工具停放与取用位置。", x: 777, y: 293, time: 48 },
-      { icon: "🧼", category: "可靠性", title: "接口磨损与污染", why: "重复换装会带来触点磨损、灰尘、液体和异物，从而影响供电、数据与锁止。", solution: "监测插拔次数、接触电阻和锁止状态；在异常时提示清洁、维护或禁止带载连接。", x: 681, y: 251, time: 58 }
+      { icon: "📐", category: "标定", title: "工具中心点自动标定", why: "工具更换后末端坐标 TCP、接触方向和相机外参都会变化，旧轨迹不能直接复用。", solution: "模块身份证提供标称 TCP；通过定位销基准、视觉靶和受控探测完成自动校正。", x: 202, y: 150, time: 72 },
+      { icon: "⚖️", category: "载荷", title: "工具重量与负载限制", why: "不同工具会改变手臂的质量、质心、可达范围和加速度上限。", solution: "连接时读取重量、惯量、最大力矩和姿态限制，并将其写入运动规划约束。", x: 202, y: 170, time: 68 },
+      { icon: "🧠", category: "软件", title: "技能自动加载", why: "夹爪搬运、灵巧手输入和专用工具操作需要不同的控制策略与失败恢复逻辑。", solution: "按经过认证的模块版本匹配技能包、参数模板和自检流程。", x: 202, y: 190, time: 78 },
+      { icon: "🛡️", category: "安全", title: "工具安全权限", why: "安装成功不等于可以执行高力、高速或人员附近的操作。", solution: "系统依据工具类型、载体状态、任务区域和操作等级逐级开放权限。", x: 677, y: 260, time: 84 },
+      { icon: "🧰", category: "定位", title: "工具架定位", why: "工具架与腕部接口必须具备重复定位基准，才能保证卸载和取用可靠。", solution: "工具架使用锥面、视觉标记和到位传感器确认工具停放与取用位置。", x: 733, y: 263, time: 48 },
+      { icon: "🧼", category: "可靠性", title: "接口磨损与污染", why: "重复换装会带来触点磨损、灰尘、液体和异物，从而影响供电、数据与锁止。", solution: "监测插拔次数、接触电阻和锁止状态；在异常时提示清洁、维护或禁止带载连接。", x: 763, y: 353, time: 58 }
     ],
     markup: `
       <line x1="46" y1="450" x2="894" y2="450" class="svg-floor" />
@@ -557,11 +557,6 @@ function createToolEcosystemChapter() {
         <text x="787" y="271" class="svg-ui-micro">GRIPPER</text>
         <text x="775" y="364" class="svg-ui-micro" textLength="66" lengthAdjust="spacingAndGlyphs">AERIAL TOOL</text>
       </g>
-      <g id="g1EcoRackHand">
-        <circle cx="733" cy="170" r="17" class="svg-accent-stroke" />
-        <rect x="748" y="145" width="33" height="50" rx="11" class="svg-metal" />
-        <path d="M774 153l27-11M777 164l30-1M777 175l29 8M773 184l23 16" class="svg-detail" stroke-width="5" />
-      </g>
       <g id="g1EcoRackGripper" opacity="0">
         <circle cx="733" cy="263" r="17" class="svg-accent-stroke" />
         <path d="M748 255l25-10M750 263l29 1M748 272l23 12" class="svg-detail" stroke-width="5" />
@@ -575,15 +570,15 @@ function createToolEcosystemChapter() {
         <rect x="748" y="343" width="26" height="20" rx="7" class="svg-metal" /><circle cx="763" cy="353" r="5" class="svg-sensor-window" />
         <path d="M774 348h10M774 358h10M755 366l22 12" class="svg-detail" stroke-width="4" />
       </g>
-      ${renderDexterousHand({ id: "g1EcoHand", x: 733, y: 170, scale: .48, connectorId: "phase1-wrist-tool" })}
-      <g id="g1EcoHandCapture" opacity="0"><circle cx="494" cy="260" r="34" class="svg-magnetic-field" /><path d="M480 246l14 14-14 14" class="svg-alignment-key" /></g>
-      <g id="g1EcoHandLock" opacity="0"><circle cx="494" cy="260" r="25" class="svg-lock-ring" /><circle cx="514" cy="260" r="4" class="svg-status-led" /></g>
+      ${renderDexterousHand({ id: "g1EcoHand", x: 735, y: 170, scale: .32, direction: -1, connectorId: "phase1-wrist-tool" })}
+      <g id="g1EcoHandCapture" opacity="0"><circle cx="677" cy="260" r="34" class="svg-magnetic-field" /><path d="M663 246l14 14-14 14" class="svg-alignment-key" /></g>
+      <g id="g1EcoHandLock" opacity="0"><circle cx="677" cy="260" r="25" class="svg-lock-ring" /><circle cx="697" cy="260" r="4" class="svg-status-led" /></g>
       <g id="g1EcoCalibration" opacity="0">
-        <rect x="334" y="92" width="302" height="112" rx="18" class="svg-metal-soft" />
-        <text x="357" y="123" class="svg-ui-title" textLength="156" lengthAdjust="spacingAndGlyphs">AUTO CALIBRATION</text>
-        <text x="357" y="150" class="svg-ui-copy" textLength="236" lengthAdjust="spacingAndGlyphs">TCP · MASS · LIMITS · PERMISSIONS</text>
-        <path d="M357 171h236" class="svg-cable" />
-        <text x="357" y="193" class="svg-ui-title" textLength="230" lengthAdjust="spacingAndGlyphs">SKILL LOADED: KEYBOARD INPUT</text>
+        <rect x="80" y="98" width="246" height="104" rx="18" class="svg-metal" />
+        <text x="102" y="127" class="svg-ui-title" textLength="160" lengthAdjust="spacingAndGlyphs">AUTO CALIBRATION</text>
+        <text x="102" y="153" class="svg-ui-copy" textLength="186" lengthAdjust="spacingAndGlyphs">TCP · MASS · LIMITS · PERMIT</text>
+        <path d="M102 171h194" class="svg-cable" />
+        <text x="102" y="193" class="svg-ui-copy" textLength="190" lengthAdjust="spacingAndGlyphs">SKILL: KEYBOARD INPUT · READY</text>
       </g>
       <g id="g1EcoKeyPress" opacity="0">
         <rect x="302" y="374" width="16" height="11" rx="3" class="svg-key-active" /><rect x="348" y="387" width="16" height="11" rx="3" class="svg-key-active" /><rect x="394" y="374" width="16" height="11" rx="3" class="svg-key-active" />
@@ -594,7 +589,7 @@ function createToolEcosystemChapter() {
       const returnToRack = phase(t, .16, .34);
       const dockGripper = phase(t, .35, .47, easeOut);
       const connectHand = phase(t, .5, .66);
-      const calibrate = phase(t, .68, .8);
+      const calibrate = phase(t, .64, .72, easeOut);
       const operate = phase(t, .82, .96);
       const armX = 184 * returnToRack - 175 * operate;
       transform("g1EcoArm", armX, -10 * carry + 4 * operate, 4 * returnToRack - 5 * operate, 243, 312);
@@ -602,11 +597,10 @@ function createToolEcosystemChapter() {
       opacity("g1EcoGripper", 1 - dockGripper);
       opacity("g1EcoRackGripper", dockGripper);
       opacity("g1EcoRackLatch", phase(t, .4, .5));
-      opacity("g1EcoRackHand", 1 - connectHand);
-      const handScale = .48;
-      transform("g1EcoHand", (-70 * connectHand - 175 * operate) / handScale, (102 * connectHand + 106 * operate) / handScale, -8 * (1 - connectHand) + 5 * operate, 0, 0, "translate(733 170) scale(.48)");
+      const handScale = .32;
+      transform("g1EcoHand", (-57 * connectHand - 218 * operate) / handScale, (90 * connectHand + 120 * operate) / handScale, -16 * (1 - connectHand) + 6 * operate, 0, 0, "translate(735 170) scale(-.32 .32)");
       opacity("g1EcoHandCapture", phase(t, .51, .58) * (1 - phase(t, .66, .72)));
-      opacity("g1EcoHandLock", phase(t, .61, .69));
+      opacity("g1EcoHandLock", phase(t, .61, .69) * (1 - phase(t, .8, .86)));
       opacity("g1EcoCalibration", calibrate);
       opacity("g1EcoKeyPress", operate);
       transform("g1EcoHandFinger1", 0, -6 * phase(t, .85, .89), 0, 57, -20);
@@ -626,32 +620,36 @@ function createDispatchChapter() {
     duration: 14000,
     kicker: "GENERATION 01 · CHAPTER 04 / INTELLIGENT DISPATCH",
     title: "多模块与智能调度",
-    goal: "让桌面机械臂与移动载体机械臂作为独立资源同时在线，并由系统统一分配任务与安全权限。",
-    acceptance: "系统可显示每个模块的位置、工具、任务和健康状态；任务可在安全约束下重新分配。",
+    goal: "让桌面机械臂与移动载体机械臂保持各自工作节奏，并把“任务进入、能力筛选、路由分配、执行确认”明确可视化。",
+    acceptance: "系统可解释为何 Arm-B / Tool-B 被选中：位置、工具与技能、载荷、健康和安全许可均须通过；Arm-A 保持原任务。",
     status: ["双机械臂在线", "新任务进入队列", "检查位置、能力与负载", "任务分配完成", "技能与状态同步", "无人机节点：研发中 / Offline"],
     beats: [
       { at: 0, label: "桌面机械臂与移动机械臂同时在线" },
-      { at: .14, label: "新任务进入安全队列" },
-      { at: .28, label: "检查位置与工具能力" },
-      { at: .43, label: "检查载荷、健康状态与权限" },
-      { at: .58, label: "Arm-B / Tool-B 被选中" },
-      { at: .7, label: "任务数据包传输与确认" },
-      { at: .82, label: "技能与任务状态同步" },
+      { at: .14, label: "新任务进入任务路由器" },
+      { at: .28, label: "筛选 1：位置与工作区匹配" },
+      { at: .43, label: "筛选 2：工具与技能兼容" },
+      { at: .54, label: "筛选 3：载荷、健康与安全许可" },
+      { at: .64, label: "选择 Arm-B / Tool-B" },
+      { at: .74, label: "可执行任务包发送与确认" },
+      { at: .84, label: "Arm-B 执行取放；Arm-A 保持输入" },
       { at: .94, label: "无人机节点保持研发中 / Offline" }
     ],
     issues: [
-      { icon: "🔀", category: "协同", title: "多智能体任务冲突", why: "桌面输入、移动取放和共享通道可能争用同一资源或产生互相干扰的动作。", solution: "系统层做任务级冲突检测，载体层保留实时运动仲裁和避碰权。", x: 470, y: 164, time: 61 },
-      { icon: "📦", category: "资源", title: "模块资源调度", why: "空闲不代表可用；调度还要理解位置、工具、载荷、健康状态和任务时限。", solution: "为每个模块维护可用性、能力图谱和当前任务占用，再在约束下分配。", x: 470, y: 224, time: 48 },
-      { icon: "🧠", category: "技能", title: "技能兼容", why: "同一任务在不同手、工具或载体上可能需要不同版本的技能与参数。", solution: "按模块身份证、接口等级和技能版本进行匹配，并在执行前加载受认证的参数模板。", x: 470, y: 284, time: 70 },
-      { icon: "📡", category: "网络", title: "网络中断", why: "中央调度不可替代本地安全；网络波动不能让机械臂继续执行未知状态的任务。", solution: "模块和载体保留本地状态机，断链后按照任务等级受控暂停、保持或回撤。", x: 769, y: 103, time: 88 },
-      { icon: "🛡️", category: "安全", title: "安全优先级", why: "紧急停机、人员接近和载体不稳定必须优先于效率和任务完成率。", solution: "建立从急停、载体安全到任务优先级的分层仲裁，任何上层任务不得绕过。", x: 470, y: 345, time: 76 },
-      { icon: "⏸️", category: "任务", title: "任务抢占", why: "高优先级任务到达时，正在执行的任务必须能停在可恢复且安全的检查点。", solution: "把技能拆分为可中断状态，保存末端、工具和载体状态后再重新分配。", x: 530, y: 394, time: 82 },
-      { icon: "📍", category: "状态", title: "模块位置与可用性", why: "系统若不知道工具实际在哪个载体、是否锁止或是否被维护，就可能给出错误分配。", solution: "通过接口身份、锁止传感器、载体定位和健康心跳持续更新模块数字台账。", x: 180, y: 332, time: 38 }
+      { icon: "🔀", category: "协同", title: "多智能体任务冲突", why: "桌面输入、移动取放和共享通道可能争用同一资源或产生互相干扰的动作。", solution: "系统层做任务级冲突检测，载体层保留实时运动仲裁和避碰权。", x: 470, y: 377, time: 61 },
+      { icon: "📦", category: "资源", title: "模块资源调度", why: "空闲不代表可用；调度还要理解位置、工具、载荷、健康状态和任务时限。", solution: "为每个模块维护可用性、能力图谱和当前任务占用，再在约束下分配。", x: 470, y: 256, time: 48 },
+      { icon: "🧠", category: "技能", title: "技能兼容", why: "同一任务在不同手、工具或载体上可能需要不同版本的技能与参数。", solution: "按模块身份证、接口等级和技能版本进行匹配，并在执行前加载受认证的参数模板。", x: 470, y: 292, time: 70 },
+      { icon: "📡", category: "网络", title: "网络中断", why: "中央调度不可替代本地安全；网络波动不能让机械臂继续执行未知状态的任务。", solution: "模块和载体保留本地状态机，断链后按照任务等级受控暂停、保持或回撤。", x: 790, y: 151, time: 88 },
+      { icon: "🛡️", category: "安全", title: "安全优先级", why: "紧急停机、人员接近和载体不稳定必须优先于效率和任务完成率。", solution: "建立从急停、载体安全到任务优先级的分层仲裁，任何上层任务不得绕过。", x: 470, y: 328, time: 76 },
+      { icon: "⏸️", category: "任务", title: "任务抢占", why: "高优先级任务到达时，正在执行的任务必须能停在可恢复且安全的检查点。", solution: "把技能拆分为可中断状态，保存末端、工具和载体状态后再重新分配。", x: 470, y: 396, time: 82 },
+      { icon: "📍", category: "状态", title: "模块位置与可用性", why: "系统若不知道工具实际在哪个载体、是否锁止或是否被维护，就可能给出错误分配。", solution: "通过接口身份、锁止传感器、载体定位和健康心跳持续更新模块数字台账。", x: 174, y: 242, time: 38 }
     ],
     markup: `
       <line x1="46" y1="450" x2="894" y2="450" class="svg-floor" />
       <text x="58" y="68" class="svg-muted-text">MODULE OS · DESKTOP ARM-A + MOBILE ARM-B · SAFE TASK ORCHESTRATION</text>
       <g id="g1DispatchDesktop">
+        <rect x="54" y="224" width="246" height="199" rx="23" class="svg-metal-soft" opacity=".72" />
+        <text x="76" y="202" class="svg-ui-title" textLength="172" lengthAdjust="spacingAndGlyphs">ARM-A · DESKTOP STATION</text>
+        <text x="76" y="218" class="svg-ui-micro" textLength="174" lengthAdjust="spacingAndGlyphs">HAND-A · KEEP DOCUMENT INPUT</text>
         <rect x="54" y="346" width="246" height="77" rx="22" class="svg-metal" />
         <rect x="90" y="266" width="112" height="72" rx="14" class="svg-metal-soft" />
         <path d="M109 293h74M109 308h58" class="svg-detail" opacity=".4" />
@@ -665,9 +663,12 @@ function createDispatchChapter() {
           <path d="M35-12l24-8M37-3l27 0M36 7l24 8" class="svg-detail" stroke-width="4" />
         </g>
         <g id="g1DispatchDesktopKeys" opacity="0"><rect x="118" y="356" width="12" height="8" rx="2" class="svg-key-active" /><rect x="151" y="368" width="12" height="8" rx="2" class="svg-key-active" /><rect x="184" y="356" width="12" height="8" rx="2" class="svg-key-active" /></g>
-        <text x="82" y="409" class="svg-ui-micro" textLength="190" lengthAdjust="spacingAndGlyphs">ARM-A · DESKTOP · HAND-A</text>
+        <g id="g1DispatchDesktopBusy" opacity="0"><rect x="78" y="278" width="126" height="20" rx="8" class="svg-metal" /><text x="90" y="292" class="svg-ui-micro">KEEP CURRENT TASK</text></g>
       </g>
       <g id="g1DispatchMobile">
+        <rect x="644" y="224" width="232" height="199" rx="23" class="svg-metal-soft" opacity=".72" />
+        <text x="665" y="202" class="svg-ui-title" textLength="166" lengthAdjust="spacingAndGlyphs">ARM-B · MOBILE CARRIER</text>
+        <text x="665" y="218" class="svg-ui-micro" textLength="158" lengthAdjust="spacingAndGlyphs">TOOL-B · KITCHEN PICK ZONE</text>
         <rect x="650" y="347" width="222" height="68" rx="23" class="svg-metal" />
         <circle cx="690" cy="416" r="17" class="svg-metal-soft" /><circle cx="829" cy="416" r="17" class="svg-metal-soft" />
         <rect x="704" y="279" width="106" height="67" rx="21" class="svg-metal-soft" />
@@ -677,82 +678,80 @@ function createDispatchChapter() {
         <g id="g1DispatchMobileTool" transform="translate(794 246)">
           <circle cx="0" cy="0" r="15" class="svg-accent-stroke" /><path d="M13-8l26-12M15 0l30 1M13 8l24 14" class="svg-detail" stroke-width="5" />
         </g>
-        <g id="g1DispatchSelectedNode" opacity="0"><circle cx="697" cy="301" r="39" class="svg-selection-ring" /><text x="716" y="240" class="svg-ui-micro">SELECTED</text></g>
-        <text x="670" y="381" class="svg-ui-micro" textLength="168" lengthAdjust="spacingAndGlyphs">ARM-B · MOBILE · TOOL-B</text>
+        <g id="g1DispatchMobileCandidate" opacity="0"><rect x="664" y="278" width="138" height="20" rx="8" class="svg-accent-stroke" /><text x="676" y="292" class="svg-ui-micro">CANDIDATE: TOOL-B</text></g>
+        <g id="g1DispatchSelectedNode" opacity="0"><circle cx="697" cy="301" r="39" class="svg-selection-ring" /><text x="715" y="324" class="svg-ui-micro">SELECTED</text></g>
       </g>
       <g id="g1DispatchObject">
         <rect x="845" y="254" width="32" height="33" rx="6" class="svg-accent-stroke" />
         <circle cx="861" cy="270" r="5" class="svg-accent" />
       </g>
       <g id="g1DispatchPanel">
-        <rect x="334" y="110" width="282" height="294" rx="24" class="svg-metal-soft" />
-        <rect x="354" y="132" width="242" height="40" rx="11" class="svg-metal" />
-        <text x="373" y="158" class="svg-ui-title" textLength="194" lengthAdjust="spacingAndGlyphs">MODULE OS · TASK QUEUE</text>
-        <rect x="354" y="190" width="242" height="39" rx="10" class="svg-metal" />
-        <text x="371" y="216" class="svg-ui-copy" textLength="202" lengthAdjust="spacingAndGlyphs">ARM-A · DESKTOP · HAND-A · READY</text>
-        <rect x="354" y="239" width="242" height="39" rx="10" class="svg-metal" />
-        <text x="371" y="265" class="svg-ui-copy" textLength="202" lengthAdjust="spacingAndGlyphs">ARM-B · MOBILE · TOOL-B · READY</text>
-        <rect x="354" y="328" width="242" height="55" rx="12" class="svg-metal" />
-        <text x="372" y="352" class="svg-ui-title" textLength="126" lengthAdjust="spacingAndGlyphs">SAFETY PRIORITY</text>
-        <text x="372" y="373" class="svg-ui-copy" textLength="168" lengthAdjust="spacingAndGlyphs">E-STOP · CARRIER · TASK</text>
+        <rect x="321" y="106" width="298" height="302" rx="24" class="svg-metal-soft" />
+        <rect x="342" y="126" width="256" height="40" rx="11" class="svg-metal" />
+        <text x="366" y="152" class="svg-ui-title" textLength="204" lengthAdjust="spacingAndGlyphs">TASK ROUTER · DECISION TRACE</text>
+        <g id="g1DispatchIdle"><text x="378" y="197" class="svg-ui-copy" textLength="182" lengthAdjust="spacingAndGlyphs">WAITING FOR A NEW TASK</text><path d="M376 211h188" class="svg-dashed" /></g>
+        <rect x="342" y="378" width="256" height="19" rx="7" class="svg-metal" />
+        <text x="359" y="392" class="svg-ui-micro" textLength="220" lengthAdjust="spacingAndGlyphs">SAFETY ORDER: E-STOP → CARRIER → TASK</text>
       </g>
       <g id="g1DispatchQueue" opacity="0">
-        <rect x="354" y="284" width="242" height="34" rx="10" class="svg-accent-stroke" />
-        <text x="372" y="307" class="svg-ui-title" textLength="192" lengthAdjust="spacingAndGlyphs">NEW: PREPARE INGREDIENTS</text>
+        <rect x="342" y="178" width="256" height="48" rx="10" class="svg-accent-stroke" />
+        <text x="359" y="198" class="svg-ui-title" textLength="180" lengthAdjust="spacingAndGlyphs">NEW TASK · KITCHEN PICK</text>
+        <text x="359" y="215" class="svg-ui-micro" textLength="198" lengthAdjust="spacingAndGlyphs">NEED: TOOL-B · PAYLOAD &lt; 1.2 KG</text>
       </g>
-      <g id="g1DispatchCheckPosition" opacity="0"><rect x="354" y="284" width="242" height="34" rx="10" class="svg-metal" /><circle cx="373" cy="301" r="5" class="svg-status-led" /><text x="389" y="306" class="svg-ui-copy" textLength="182" lengthAdjust="spacingAndGlyphs">01 POSITION · TOOL MATCH</text></g>
-      <g id="g1DispatchCheckLoad" opacity="0"><rect x="354" y="284" width="242" height="34" rx="10" class="svg-metal" /><circle cx="373" cy="301" r="5" class="svg-status-led" /><text x="389" y="306" class="svg-ui-copy" textLength="182" lengthAdjust="spacingAndGlyphs">02 LOAD · HEALTH · PERMIT</text></g>
-      <g id="g1DispatchPacket" opacity="0"><circle cx="622" cy="284" r="7" class="svg-data-packet" /><circle cx="640" cy="282" r="5" class="svg-data-packet" /><circle cx="654" cy="280" r="3.5" class="svg-data-packet" /></g>
-      <g id="g1DispatchChecks" opacity="0">
-        <path d="M372 202h12l7 8 15-16M372 251h12l7 8 15-16" class="svg-detail" />
-        <text x="371" y="307" class="svg-ui-copy" textLength="202" lengthAdjust="spacingAndGlyphs">CHECK POSITION · LOAD · SKILL</text>
-      </g>
+      <g id="g1DispatchCheckPosition" opacity="0"><rect x="342" y="236" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="250" r="5" class="svg-status-led" /><text x="374" y="254" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">01 POSITION → ARM-B / KITCHEN ZONE</text></g>
+      <g id="g1DispatchCheckSkill" opacity="0"><rect x="342" y="270" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="284" r="5" class="svg-status-led" /><text x="374" y="288" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">02 TOOL + SKILL → TOOL-B / PICK-01</text></g>
+      <g id="g1DispatchCheckLoad" opacity="0"><rect x="342" y="304" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="318" r="5" class="svg-status-led" /><text x="374" y="322" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">03 LOAD + SAFETY → PERMIT PASS</text></g>
       <g id="g1DispatchAssignment" opacity="0">
-        <path d="M616 285C653 279 680 276 724 280" class="svg-cable" />
-        <rect x="375" y="284" width="203" height="34" rx="10" class="svg-accent-stroke" />
-        <text x="392" y="307" class="svg-ui-title" textLength="164" lengthAdjust="spacingAndGlyphs">ASSIGN → ARM-B / TOOL-B</text>
+        <rect x="342" y="342" width="256" height="27" rx="8" class="svg-accent-stroke" />
+        <text x="368" y="360" class="svg-ui-title" textLength="204" lengthAdjust="spacingAndGlyphs">ROUTE → ARM-B / TOOL-B</text>
+        <path d="M598 354C630 351 660 333 684 309" class="svg-cable" />
       </g>
+      <g id="g1DispatchPacket" opacity="0"><circle cx="612" cy="350" r="7" class="svg-data-packet" /><circle cx="630" cy="344" r="5" class="svg-data-packet" /><circle cx="645" cy="338" r="3.5" class="svg-data-packet" /></g>
       <g id="g1DispatchSync" opacity="0">
-        <path d="M318 265C330 235 339 221 353 215M602 258C619 229 635 211 670 203" class="svg-cable" />
+        <path d="M321 336C305 332 296 322 285 306M619 336C642 331 659 319 678 304" class="svg-cable" />
       </g>
       <g id="g1DispatchStateStrip" opacity="0">
-        <rect x="350" y="82" width="260" height="40" rx="13" class="svg-accent-stroke" />
-        <circle cx="373" cy="102" r="6" class="svg-accent" />
-        <text x="389" y="108" class="svg-ui-title" textLength="194" lengthAdjust="spacingAndGlyphs">ARM-B / TOOL-B · TASK SYNCED</text>
+        <rect x="342" y="342" width="256" height="27" rx="8" class="svg-accent-stroke" />
+        <circle cx="360" cy="355" r="5" class="svg-status-led" />
+        <text x="374" y="360" class="svg-ui-title" textLength="198" lengthAdjust="spacingAndGlyphs">ARM-B CONFIRMED · EXECUTING</text>
       </g>
       <g id="g1DispatchDrone">
-        <rect x="706" y="79" width="158" height="68" rx="16" class="svg-metal-soft" />
-        <path d="M737 111l-19-11M772 111l20-11M737 123l-19 11M772 123l20 11" class="svg-detail" stroke-width="4" opacity=".5" />
-        <rect x="739" y="105" width="31" height="23" rx="8" class="svg-metal" opacity=".6" />
-        <text x="795" y="108" class="svg-ui-micro">AERIAL NODE</text>
-        <text x="795" y="128" class="svg-ui-micro">R&D / OFFLINE</text>
+        <rect x="706" y="130" width="158" height="64" rx="16" class="svg-metal-soft" />
+        <path d="M737 159l-19-11M772 159l20-11M737 171l-19 11M772 171l20 11" class="svg-detail" stroke-width="4" opacity=".5" />
+        <rect x="739" y="153" width="31" height="23" rx="8" class="svg-metal" opacity=".6" />
+        <text x="795" y="157" class="svg-ui-micro">AERIAL NODE</text>
+        <text x="795" y="177" class="svg-ui-micro">R&D / OFFLINE</text>
       </g>
     `,
     animate(t) {
-      const online = phase(t, .02, .12, easeOut);
+      const online = phase(t, 0, .1, easeOut);
       const taskQueued = phase(t, .14, .25, easeOut);
       const positionCheck = phase(t, .28, .39, easeOut);
-      const loadCheck = phase(t, .42, .53, easeOut);
-      const assignment = phase(t, .58, .69);
-      const syncing = phase(t, .7, .82, easeOut);
-      const pick = phase(t, .82, .96);
-      opacity("g1DispatchDesktop", online);
-      opacity("g1DispatchMobile", online);
-      transform("g1DispatchDesktopHand", 0, -3 * oscillate(t, 1, 5), 0, 309, 267, "translate(309 267)");
-      opacity("g1DispatchDesktopKeys", online);
-      opacity("g1DispatchQueue", taskQueued * (1 - phase(t, .28, .34)));
-      opacity("g1DispatchCheckPosition", positionCheck * (1 - phase(t, .42, .48)));
-      opacity("g1DispatchCheckLoad", loadCheck * (1 - phase(t, .57, .63)));
-      opacity("g1DispatchChecks", 0);
+      const skillCheck = phase(t, .42, .51, easeOut);
+      const loadCheck = phase(t, .54, .62, easeOut);
+      const assignment = phase(t, .64, .72, easeOut);
+      const packet = phase(t, .74, .82, easeOut);
+      const executing = phase(t, .84, .96);
+      opacity("g1DispatchDesktop", .78 + .22 * online);
+      opacity("g1DispatchMobile", .78 + .22 * online);
+      transform("g1DispatchDesktopHand", 0, -3 * oscillate(t, .8 + .4 * online, 5), 0, 309, 267, "translate(309 267)");
+      opacity("g1DispatchDesktopKeys", .48 + .52 * online);
+      opacity("g1DispatchDesktopBusy", positionCheck);
+      opacity("g1DispatchMobileCandidate", positionCheck);
+      opacity("g1DispatchIdle", 1 - taskQueued);
+      opacity("g1DispatchQueue", taskQueued);
+      opacity("g1DispatchCheckPosition", positionCheck);
+      opacity("g1DispatchCheckSkill", skillCheck);
+      opacity("g1DispatchCheckLoad", loadCheck);
       opacity("g1DispatchSelectedNode", assignment);
-      opacity("g1DispatchAssignment", assignment * (1 - phase(t, .7, .76)));
-      opacity("g1DispatchPacket", assignment * (1 - phase(t, .72, .8)));
-      transform("g1DispatchPacket", 103 * assignment, -4 * assignment, 0, 622, 284);
-      opacity("g1DispatchSync", syncing);
-      opacity("g1DispatchStateStrip", phase(t, .76, .84));
+      opacity("g1DispatchAssignment", assignment * (1 - executing));
+      opacity("g1DispatchPacket", packet * (1 - executing));
+      transform("g1DispatchPacket", 74 * packet, -37 * packet, 0, 612, 350);
+      opacity("g1DispatchSync", packet);
+      opacity("g1DispatchStateStrip", executing);
       opacity("g1DispatchPanel", 1);
-      transform("g1DispatchMobileTool", 0, 14 * pick, 0, 794, 246, "translate(794 246)");
-      transform("g1DispatchObject", -27 * pick, -27 * pick, 0, 861, 270);
+      transform("g1DispatchMobileTool", 0, 14 * executing, 0, 794, 246, "translate(794 246)");
+      transform("g1DispatchObject", -27 * executing, -27 * executing, 0, 861, 270);
     }
   };
 }
