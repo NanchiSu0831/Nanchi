@@ -527,17 +527,9 @@ const generations = [
     description: "统一快换接口、一条模块化机械臂、多种手与工具，以及桌面和移动载体之间的模块调度。",
     chapters: [
       { id: "gen1-smart-interface", navLabel: "智能接口", ...sceneLibrary.smartInterface },
-      createRoadmapChapter({
-        id: "gen1-tool-ecosystem", navLabel: "工具生态", kicker: "GENERATION 01 · CHAPTER 02 / TOOL ECOSYSTEM", title: "手与工具生态", goal: "在统一接口上定义夹爪、灵巧手与专用工具的兼容、识别和标定流程。", acceptance: "工具架、工具身份、载荷校验与技能加载的演示结构已就绪。", carrier: "Tool change station", capability: "gripper · hand · specialty tool", issues: [
-          { icon: "🧰", category: "生态", title: "工具模块待接入", why: "本章节将在下一里程碑展示真实换装流程。", solution: "先保留统一接口、工具身份和安全权限的场景结构。", x: 470, y: 287, time: 58 }
-        ]
-      }),
+      createToolEcosystemChapter(),
       { id: "gen1-arm-migration", navLabel: "整臂迁移", ...sceneLibrary.armMigration },
-      createRoadmapChapter({
-        id: "gen1-intelligent-dispatch", navLabel: "智能调度", kicker: "GENERATION 01 · CHAPTER 04 / INTELLIGENT DISPATCH", title: "多模块与智能调度", goal: "预留桌面、移动载体与未来空中节点的统一任务调度结构。", acceptance: "模块状态、任务队列和安全优先级的界面结构已就绪。", carrier: "Module operating system", capability: "status · task · safety", issues: [
-          { icon: "🔀", category: "协同", title: "多智能体调度待接入", why: "本章节将在下一里程碑展示双机械臂与任务分配。", solution: "先保留模块状态、任务分配和安全仲裁的数据结构。", x: 470, y: 287, time: 62 }
-        ]
-      })
+      createDispatchChapter()
     ]
   },
   {
