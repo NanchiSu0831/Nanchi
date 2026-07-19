@@ -1,16 +1,787 @@
-const $=(id)=>document.getElementById(id);
-const stageData=[
-{kicker:"PHASE 01 / MODULAR END EFFECTORS",title:"手与工具快换",goal:"验证统一接口、自动对准、机械锁止和模块身份识别。",acceptance:"完成 1,000 次自动对接；断电不脱落；模块在 2 秒内完成身份识别与技能加载。",status:["寻找接口","磁力捕获","机械锁止","身份识别完成"],issues:[{icon:"🔒",category:"机械",title:"磁吸不能单独承载",why:"肩、腕和工具接口同时承受拉力、剪切、扭矩与冲击，单纯磁吸会产生剥离风险。",solution:"磁力只负责捕获与找正；使用锥面定位、旋转卡口或球锁完成承载，并设置双重锁止检测。",x:610,y:274,time:70},{icon:"⚡",category:"电气",title:"盲插触点要避免打火",why:"模块靠近时，电源触点可能先于地线接触，也可能因偏斜、污染和磨损导致阻抗上升。",solution:"使用分级触点、预充电、浮动端子、过流保护和接触健康监测。",x:585,y:232,time:82},{icon:"🧠",category:"软件",title:"插上后立即认识新模块",why:"系统必须知道模块自由度、重量、质心、限位、传感器与可用技能。",solution:"每个模块存储数字身份证与能力描述，连接后自动校验版本、加载模型并执行安全校准。",x:704,y:170,time:94}],markup:`<line x1="54" y1="434" x2="886" y2="434" class="svg-floor"/><text x="58" y="72" class="svg-muted-text">ROBOT BODY / WRIST TOOL CHANGER</text><g id="p1Body"><rect x="122" y="188" width="210" height="226" rx="48" class="svg-metal"/><path d="M148 239h158M228 204v178" class="svg-detail" opacity=".35"/><rect x="174" y="108" width="105" height="78" rx="27" class="svg-metal"/><path d="M191 144h71" class="svg-detail"/><circle cx="198" cy="139" r="7" class="svg-accent"/><circle cx="256" cy="139" r="7" class="svg-accent"/><g transform="translate(323 228)"><circle r="34" class="svg-joint"/><circle r="21" class="svg-joint-inner"/><circle cx="-20" cy="-18" r="3" class="svg-bolt"/><circle cx="20" cy="-18" r="3" class="svg-bolt"/><circle cx="-20" cy="18" r="3" class="svg-bolt"/><circle cx="20" cy="18" r="3" class="svg-bolt"/></g><g id="p1Arm"><rect x="340" y="208" width="136" height="42" rx="19" class="svg-metal"/><path d="M361 219h92M361 239h73" class="svg-detail" opacity=".42"/><g transform="translate(481 229)"><circle r="29" class="svg-joint"/><circle r="16" class="svg-joint-inner"/><circle r="6" class="svg-accent"/></g><rect x="506" y="211" width="110" height="36" rx="17" class="svg-metal"/><path d="M522 223h76" class="svg-detail" opacity=".42"/><g transform="translate(620 229)"><circle r="27" class="svg-accent-stroke"/><circle r="14" class="svg-joint-inner"/></g></g></g><g id="p1Tool"><g transform="translate(756 230)"><circle cx="-82" r="27" class="svg-accent-stroke"/><circle cx="-82" r="14" class="svg-joint-inner"/><rect x="-56" y="-34" width="72" height="68" rx="22" class="svg-metal"/><circle cy="-17" r="6" class="svg-joint"/><circle cy="17" r="6" class="svg-joint"/><path d="M10-24l54-24M15-10l62-7M15 5l62 12M10 20l50 33" class="svg-detail" stroke-width="10"/><circle cx="39" cy="-37" r="6" class="svg-joint"/><circle cx="50" cy="-15" r="6" class="svg-joint"/><circle cx="50" cy="12" r="6" class="svg-joint"/><circle cx="35" cy="37" r="6" class="svg-joint"/></g></g><g id="p1Signal" opacity="0"><path d="M650 182C686 139 737 139 776 180" class="svg-cable"/><text x="668" y="131" class="svg-label">POWER · DATA · ID · SAFETY</text></g><g id="p1Lock" opacity="0"><path d="M596 189l22-20 22 20" class="svg-detail"/><path d="M602 189v18h34v-18" class="svg-detail"/></g>`,animate(t){transform("p1Tool",-118*easeOut(Math.min(t/.72,1)),0,-7*(1-t),674,230);opacity("p1Signal",clamp((t-.73)/.16));opacity("p1Lock",clamp((t-.61)/.12));}},
-{kicker:"PHASE 02 / ARM MIGRATION",title:"整条机械臂跨载体迁移",goal:"让同一条手臂在桌面工作站与移动机器人之间复用，并自动恢复坐标与技能。",acceptance:"迁移后末端定位误差小于 2 mm；30 秒内恢复工作；错误载体或错误模块不能解锁。",status:["桌面任务结束","机械臂解锁","跨载体迁移","坐标与动力学重建"],issues:[{icon:"📐",category:"标定",title:"换载体后重建坐标系",why:"安装姿态、基准面与传感器外参都会变化，原来的路径不能直接复用。",solution:"使用高重复精度机械基准、视觉标定靶与自动外参校准，将迁移误差压缩到毫米级。",x:680,y:250,time:78},{icon:"⚖️",category:"动力学",title:"重新计算质量与惯量",why:"手臂安装到移动底盘后会改变整机重心、制动距离与倾覆边界。",solution:"模块上报质量、质心、惯量和最大运动包络，载体实时更新动力学模型与速度限制。",x:705,y:384,time:88},{icon:"🛑",category:"安全",title:"迁移过程中禁止误动作",why:"锁止未完成、零点未知或载体未稳定时，任何关节动作都可能造成碰撞。",solution:"采用独立安全总线、受控上电状态机与双确认机制；未通过校验时只允许低功率自检。",x:540,y:185,time:62}],markup:`<line x1="48" y1="438" x2="892" y2="438" class="svg-floor"/><text x="58" y="70" class="svg-muted-text">DESKTOP BASE → MOBILE ROBOT BASE</text><g id="p2Desk"><rect x="64" y="360" width="260" height="72" rx="20" class="svg-metal"/><rect x="106" y="300" width="174" height="60" rx="18" class="svg-metal-soft"/><text x="149" y="337" class="svg-muted-text">DESKTOP</text><circle cx="194" cy="292" r="32" class="svg-accent-stroke"/><circle cx="194" cy="292" r="18" class="svg-joint-inner"/></g><g id="p2Arm"><g transform="translate(194 292)"><circle r="31" class="svg-joint"/><circle r="18" class="svg-joint-inner"/><circle r="6" class="svg-accent"/></g><rect x="209" y="218" width="128" height="36" rx="17" transform="rotate(-28 209 218)" class="svg-metal"/><g transform="translate(328 220)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g><rect x="340" y="211" width="112" height="32" rx="15" transform="rotate(20 340 211)" class="svg-metal"/><g transform="translate(451 253)"><circle r="24" class="svg-joint"/><circle r="12" class="svg-joint-inner"/></g><rect x="469" y="241" width="80" height="28" rx="13" transform="rotate(-18 469 241)" class="svg-metal"/><g transform="translate(548 226)"><circle r="19" class="svg-accent-stroke"/><circle r="9" class="svg-joint-inner"/></g><g transform="translate(570 219)"><rect width="44" height="40" rx="13" class="svg-metal"/><path d="M36 7l32-11M39 17l36 3M38 27l34 17" class="svg-detail" stroke-width="8"/></g></g><g id="p2Mobile"><rect x="674" y="340" width="192" height="90" rx="27" class="svg-metal"/><circle cx="714" cy="432" r="22" class="svg-metal-soft"/><circle cx="824" cy="432" r="22" class="svg-metal-soft"/><rect x="716" y="235" width="108" height="107" rx="30" class="svg-metal"/><path d="M736 273h68M770 247v79" class="svg-detail" opacity=".35"/><circle cx="705" cy="278" r="29" class="svg-accent-stroke"/><circle cx="705" cy="278" r="16" class="svg-joint-inner"/></g><g id="p2Data" opacity="0"><path d="M588 116h246" class="svg-cable"/><text x="603" y="97" class="svg-label">LOAD MASS · INERTIA · SKILLS · LIMITS</text></g><g id="p2Frame" opacity="0"><path d="M680 252h78M705 226v80" class="svg-danger"/><text x="736" y="222" class="svg-muted-text">AUTO CALIBRATION</text></g>`,animate(t){const p=easeInOut(Math.min(t/.82,1));transform("p2Arm",500*p,-32*Math.sin(p*Math.PI),8*Math.sin(p*Math.PI),194,292);opacity("p2Data",clamp((t-.78)/.12));opacity("p2Frame",clamp((t-.84)/.12));}},
-{kicker:"PHASE 03 / AERIAL MANIPULATION",title:"无人机逐步加入并执行高处抓取",goal:"先装配飞行平台，再接入轻量小臂，通过视觉伺服和柔顺控制完成低作用力抓取。",acceptance:"载荷变化下稳定悬停；抓取反力可控；失效时物体不会无保护坠落。",status:["无人机框架展开","轻量飞臂接入","目标视觉锁定","柔顺抓取完成"],issues:[{icon:"🔋",category:"载荷",title:"机械臂重量侵蚀续航",why:"飞行平台对质量、重心和气动阻力极其敏感，完整人形手臂通常不适合直接上天。",solution:"采用专用轻量小臂、低自由度机构、空心线束和明确的载荷预算；只复用接口协议与末端工具。",x:382,y:318,time:42},{icon:"↔️",category:"飞控",title:"抓取反力扰动姿态",why:"机械臂运动和接触目标都会产生反作用力、反作用扭矩与重心变化。",solution:"将飞控与机械臂力控联合优化，使用柔顺关节、扰动观测器和慢速接触策略。",x:612,y:288,time:70},{icon:"👁️",category:"感知",title:"平台抖动下持续视觉伺服",why:"无人机、机械臂和目标可能同时运动，单次识别不足以完成精准接近。",solution:"融合深度相机、末端相机和惯导，持续更新目标位姿并闭环修正末端路径。",x:786,y:180,time:82},{icon:"🪝",category:"安全",title:"断电不能直接掉落",why:"空中抓取物一旦脱落，会对人员和设备产生额外风险。",solution:"使用自保持夹爪、机械保险、载荷检测、受控释放区和任务级风险边界。",x:765,y:260,time:94}],markup:`<line x1="50" y1="438" x2="892" y2="438" class="svg-floor"/><text x="58" y="70" class="svg-muted-text">DRONE ASSEMBLY → VISUAL SERVO → COMPLIANT GRASP</text><g id="p3Shelf"><rect x="792" y="126" width="104" height="310" rx="12" class="svg-metal-soft"/><path d="M792 217h104M792 309h104" class="svg-detail" opacity=".45"/><rect id="p3Object" x="824" y="169" width="43" height="48" rx="9" class="svg-accent-stroke"/><circle cx="846" cy="193" r="7" class="svg-accent"/></g><g id="p3Drone" opacity="0"><rect x="244" y="175" width="186" height="68" rx="26" class="svg-metal"/><path d="M264 181l-84-60M410 181l86-60M264 238l-82 59M410 238l87 58" class="svg-detail" stroke-width="6"/><ellipse cx="160" cy="108" rx="77" ry="12" class="svg-rotor"/><ellipse cx="518" cy="108" rx="77" ry="12" class="svg-rotor"/><ellipse cx="160" cy="309" rx="77" ry="12" class="svg-rotor"/><ellipse cx="518" cy="309" rx="77" ry="12" class="svg-rotor"/><path d="M292 199h90M337 181v44" class="svg-detail" opacity=".38"/><circle cx="337" cy="244" r="29" class="svg-accent-stroke"/><circle cx="337" cy="244" r="16" class="svg-joint-inner"/></g><g id="p3Arm" opacity="0"><g transform="translate(337 244)"><circle r="28" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g><rect x="354" y="256" width="124" height="32" rx="15" transform="rotate(23 354 256)" class="svg-metal"/><g transform="translate(473 305)"><circle r="24" class="svg-joint"/><circle r="12" class="svg-joint-inner"/></g><rect x="492" y="290" width="107" height="30" rx="14" transform="rotate(-10 492 290)" class="svg-metal"/><g transform="translate(601 286)"><circle r="21" class="svg-joint"/><circle r="10" class="svg-joint-inner"/></g><rect x="620" y="271" width="82" height="28" rx="13" transform="rotate(-17 620 271)" class="svg-metal"/><g id="p3Gripper" transform="translate(705 248)"><circle cy="19" r="17" class="svg-accent-stroke"/><path d="M14 11l43-20M15 20l48 3M13 29l39 24" class="svg-detail" stroke-width="7"/><circle cx="36" r="5" class="svg-joint"/><circle cx="42" cy="22" r="5" class="svg-joint"/><circle cx="31" cy="43" r="5" class="svg-joint"/></g></g><g id="p3Vision" opacity="0"><path d="M425 207L824 193" class="svg-cable"/><circle cx="824" cy="193" r="54" class="svg-danger"/><text x="622" y="145" class="svg-label">VISUAL SERVO LOCK</text></g><g id="p3Force" opacity="0"><path d="M692 311c55 40 84 37 110 3" class="svg-danger"/><text x="624" y="382" class="svg-muted-text">CONTACT FORCE → FLIGHT DISTURBANCE</text></g>`,animate(t){opacity("p3Drone",clamp(t/.22));const a=easeOut(clamp((t-.18)/.28));opacity("p3Arm",a);transform("p3Arm",0,80*(1-a),-9*(1-a),337,244);const f=easeInOut(clamp((t-.42)/.38));transform("p3Drone",210*f,-56*Math.sin(f*Math.PI),2.5*Math.sin(t*Math.PI*4),337,244);transform("p3Arm",210*f,80*(1-a)-56*Math.sin(f*Math.PI),-9*(1-a)+2.5*Math.sin(t*Math.PI*4),337,244);opacity("p3Vision",clamp((t-.65)/.12));opacity("p3Force",clamp((t-.78)/.1));const g=clamp((t-.82)/.16);transform("p3Object",-18*g,-84*g);}},
-{kicker:"PHASE 04 / FULL MODULAR HUMANOID",title:"完整模块化人形与多智能体协调",goal:"让头、双臂、手、腿脚和外部无人机都进入统一身份、动力学与任务调度体系。",acceptance:"模块组合受认证约束；自动更新全身模型；任一接口或智能体异常时进入可预测安全状态。",status:["模块接近","接口锁止","全身模型重建","多智能体任务协同"],issues:[{icon:"🧍",category:"平衡",title:"换肢体后重建全身平衡",why:"头、手臂、手和腿的变化都会改变质心、惯量、支撑区域与步态稳定性。",solution:"第一代仅允许静态换装；连接后自动重建质心、惯量和关节限制，再逐级开放动作能力。",x:472,y:420,time:86},{icon:"🧩",category:"标准",title:"同接口不代表任意乱插",why:"机械尺寸兼容，不等于电气、载荷、热管理和安全等级兼容。",solution:"建立接口等级、数字认证、组合白名单和自动拒绝机制。",x:302,y:244,time:63},{icon:"🧠",category:"智能",title:"多个智能体必须统一协调",why:"局部智能如果各自优化，可能产生冲突动作、资源竞争或不一致的安全判断。",solution:"使用零件层、载体层、系统层三级控制，并由载体层掌握实时运动仲裁权。",x:470,y:285,time:93},{icon:"🛡️",category:"安全",title:"单点失效不能导致肢体脱落",why:"在人附近工作的机器人必须在掉电、通信断开和锁止传感器故障时保持可控。",solution:"双机械锁、冗余检测、断电保持、降级模式与独立急停链路同时存在。",x:637,y:244,time:72}],markup:`<line x1="48" y1="458" x2="892" y2="458" class="svg-floor"/><text x="58" y="70" class="svg-muted-text">FULL BODY ASSEMBLY · DIGITAL IDENTITY · MULTI-AGENT COORDINATION</text><g id="p4Torso"><rect x="370" y="180" width="200" height="218" rx="54" class="svg-metal"/><path d="M398 235h144M470 195v171" class="svg-detail" opacity=".34"/><circle cx="470" cy="287" r="38" class="svg-accent-stroke"/><circle cx="470" cy="287" r="19" class="svg-joint-inner"/><circle cx="470" cy="287" r="8" class="svg-accent"/><circle cx="370" cy="242" r="31" class="svg-accent-stroke"/><circle cx="570" cy="242" r="31" class="svg-accent-stroke"/><circle cx="415" cy="398" r="28" class="svg-accent-stroke"/><circle cx="525" cy="398" r="28" class="svg-accent-stroke"/></g><g id="p4Head"><rect x="416" y="83" width="108" height="78" rx="28" class="svg-metal"/><path d="M436 122h68" class="svg-detail"/><circle cx="441" cy="116" r="7" class="svg-accent"/><circle cx="499" cy="116" r="7" class="svg-accent"/><circle cx="470" cy="166" r="19" class="svg-accent-stroke"/></g><g id="p4LeftArm"><g transform="translate(335 242)"><circle r="30" class="svg-joint"/><circle r="17" class="svg-joint-inner"/></g><rect x="215" y="224" width="113" height="36" rx="17" class="svg-metal"/><g transform="translate(205 242)"><circle r="25" class="svg-joint"/><circle r="13" class="svg-joint-inner"/></g><rect x="106" y="226" width="88" height="32" rx="15" class="svg-metal"/><g transform="translate(94 242)"><circle r="20" class="svg-accent-stroke"/></g><g transform="translate(35 212)"><rect width="54" height="60" rx="18" class="svg-metal"/><path d="M8 10l-25-22M12 24l-31-2M12 39l-29 19M8 51l-18 29" class="svg-detail" stroke-width="8"/></g></g><g id="p4RightArm"><g transform="translate(605 242)"><circle r="30" class="svg-joint"/><circle r="17" class="svg-joint-inner"/></g><rect x="612" y="224" width="113" height="36" rx="17" class="svg-metal"/><g transform="translate(735 242)"><circle r="25" class="svg-joint"/><circle r="13" class="svg-joint-inner"/></g><rect x="746" y="226" width="88" height="32" rx="15" class="svg-metal"/><g transform="translate(846 242)"><circle r="20" class="svg-accent-stroke"/></g><g transform="translate(852 212)"><rect width="54" height="60" rx="18" class="svg-metal"/><path d="M46 10l25-22M42 24l31-2M42 39l29 19M46 51l18 29" class="svg-detail" stroke-width="8"/></g></g><g id="p4LeftLeg"><g transform="translate(415 424)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g><rect x="397" y="440" width="38" height="77" rx="18" class="svg-metal"/><g transform="translate(416 514)"><circle r="22" class="svg-joint"/></g></g><g id="p4RightLeg"><g transform="translate(525 424)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g><rect x="507" y="440" width="38" height="77" rx="18" class="svg-metal"/><g transform="translate(526 514)"><circle r="22" class="svg-joint"/></g></g><g id="p4Network" opacity="0"><path d="M470 164v241M335 242h270M415 424h110" class="svg-cable"/><text x="605" y="363" class="svg-label">BODY MODEL UPDATED</text></g><g id="p4Drone" opacity="0" transform="translate(682 92) scale(.56)"><rect y="36" width="152" height="54" rx="20" class="svg-metal"/><path d="M20 42l-58-35M132 42l58-35M20 86l-58 36M132 86l58 36" class="svg-detail" stroke-width="6"/><ellipse cx="-52" rx="53" ry="10" class="svg-rotor"/><ellipse cx="203" rx="53" ry="10" class="svg-rotor"/><ellipse cx="-52" cy="129" rx="53" ry="10" class="svg-rotor"/><ellipse cx="203" cy="129" rx="53" ry="10" class="svg-rotor"/></g>`,animate(t){const a=easeOut(clamp(t/.72));transform("p4Head",0,-110*(1-a));transform("p4LeftArm",-190*(1-a),0,0,335,242);transform("p4RightArm",190*(1-a),0,0,605,242);transform("p4LeftLeg",-80*(1-a),100*(1-a),0,415,424);transform("p4RightLeg",80*(1-a),100*(1-a),0,525,424);opacity("p4Network",clamp((t-.72)/.14));opacity("p4Drone",clamp((t-.78)/.16));transform("p4Drone",0,-8*Math.sin(t*Math.PI*4),0,0,0,"translate(682 92) scale(.56)");}}
+const $ = (id) => document.getElementById(id);
+
+const sceneLibrary = {
+  smartInterface: {
+    kicker: "GENERATION 01 · CHAPTER 01 / SMART INTERFACE",
+    title: "统一智能接口",
+    goal: "验证模块接近、磁力捕获、精密定位、机械锁止以及身份识别。",
+    acceptance: "完成 1,000 次自动对接；断电不脱落；模块在 2 秒内完成身份识别与技能加载。",
+    status: ["寻找接口", "磁力捕获", "机械锁止", "身份识别完成"],
+    issues: [
+      { icon: "🔒", category: "机械", title: "磁吸不能单独承载", why: "肩、腕和工具接口同时承受拉力、剪切、扭矩与冲击，单纯磁吸会产生剥离风险。", solution: "磁力只负责捕获与找正；使用锥面定位、旋转卡口或球锁完成承载，并设置双重锁止检测。", x: 610, y: 274, time: 70 },
+      { icon: "⚡", category: "电气", title: "盲插触点要避免打火", why: "模块靠近时，电源触点可能先于地线接触，也可能因偏斜、污染和磨损导致阻抗上升。", solution: "使用分级触点、预充电、浮动端子、过流保护和接触健康监测。", x: 585, y: 232, time: 82 },
+      { icon: "🧠", category: "软件", title: "插上后立即认识新模块", why: "系统必须知道模块自由度、重量、质心、限位、传感器与可用技能。", solution: "每个模块存储数字身份证与能力描述，连接后自动校验版本、加载模型并执行安全校准。", x: 704, y: 170, time: 94 }
+    ],
+    markup: `
+      <line x1="54" y1="434" x2="886" y2="434" class="svg-floor" />
+      <text x="58" y="72" class="svg-muted-text">ROBOT BODY / WRIST TOOL CHANGER</text>
+      <g id="p1Body">
+        <rect x="122" y="188" width="210" height="226" rx="48" class="svg-metal" />
+        <path d="M148 239h158M228 204v178" class="svg-detail" opacity=".35" />
+        <rect x="174" y="108" width="105" height="78" rx="27" class="svg-metal" />
+        <path d="M191 144h71" class="svg-detail" />
+        <circle cx="198" cy="139" r="7" class="svg-accent" /><circle cx="256" cy="139" r="7" class="svg-accent" />
+        <g transform="translate(323 228)">
+          <circle cx="0" cy="0" r="34" class="svg-joint" /><circle cx="0" cy="0" r="21" class="svg-joint-inner" />
+          <circle cx="-20" cy="-18" r="3" class="svg-bolt"/><circle cx="20" cy="-18" r="3" class="svg-bolt"/><circle cx="-20" cy="18" r="3" class="svg-bolt"/><circle cx="20" cy="18" r="3" class="svg-bolt"/>
+        </g>
+        <g id="p1Arm">
+          <rect x="340" y="208" width="136" height="42" rx="19" class="svg-metal" />
+          <path d="M361 219h92M361 239h73" class="svg-detail" opacity=".42" />
+          <g transform="translate(481 229)"><circle r="29" class="svg-joint"/><circle r="16" class="svg-joint-inner"/><circle cx="0" cy="0" r="6" class="svg-accent"/></g>
+          <rect x="506" y="211" width="110" height="36" rx="17" class="svg-metal" />
+          <path d="M522 223h76" class="svg-detail" opacity=".42" />
+          <g transform="translate(620 229)"><circle r="27" class="svg-accent-stroke"/><circle r="14" class="svg-joint-inner"/></g>
+        </g>
+      </g>
+      <g id="p1Tool" transform="translate(0 0)">
+        <g transform="translate(756 230)">
+          <circle cx="-82" cy="0" r="27" class="svg-accent-stroke" /><circle cx="-82" cy="0" r="14" class="svg-joint-inner" />
+          <rect x="-56" y="-34" width="72" height="68" rx="22" class="svg-metal" />
+          <circle cx="0" cy="-17" r="6" class="svg-joint"/><circle cx="0" cy="17" r="6" class="svg-joint"/>
+          <path d="M10-24l54-24M15-10l62-7M15 5l62 12M10 20l50 33" class="svg-detail" stroke-width="10" />
+          <circle cx="39" cy="-37" r="6" class="svg-joint"/><circle cx="50" cy="-15" r="6" class="svg-joint"/><circle cx="50" cy="12" r="6" class="svg-joint"/><circle cx="35" cy="37" r="6" class="svg-joint"/>
+        </g>
+      </g>
+      <g id="p1Signal" opacity="0">
+        <path d="M650 182C686 139 737 139 776 180" class="svg-cable" />
+        <text x="668" y="131" class="svg-label">POWER · DATA · ID · SAFETY</text>
+      </g>
+      <g id="p1Lock" opacity="0"><path d="M596 189l22-20 22 20" class="svg-detail"/><path d="M602 189v18h34v-18" class="svg-detail"/></g>
+    `,
+    animate(t) {
+      transform("p1Tool", -118 * easeOut(Math.min(t / 0.72, 1)), 0, -7 * (1 - t), 674, 230);
+      opacity("p1Signal", clamp((t - 0.73) / 0.16));
+      opacity("p1Lock", clamp((t - 0.61) / 0.12));
+    }
+  },
+  armMigration: {
+    kicker: "GENERATION 01 · CHAPTER 03 / ARM MIGRATION",
+    title: "整条机械臂跨载体迁移",
+    goal: "让同一条手臂在桌面工作站与移动机器人之间复用，并自动恢复坐标与技能。",
+    acceptance: "迁移后末端定位误差小于 2 mm；30 秒内恢复工作；错误载体或错误模块不能解锁。",
+    status: ["桌面任务结束", "机械臂解锁", "跨载体迁移", "坐标与动力学重建"],
+    issues: [
+      { icon: "📐", category: "标定", title: "换载体后重建坐标系", why: "安装姿态、基准面与传感器外参都会变化，原来的路径不能直接复用。", solution: "使用高重复精度机械基准、视觉标定靶与自动外参校准，将迁移误差压缩到毫米级。", x: 680, y: 250, time: 78 },
+      { icon: "⚖️", category: "动力学", title: "重新计算质量与惯量", why: "手臂安装到移动底盘后会改变整机重心、制动距离与倾覆边界。", solution: "模块上报质量、质心、惯量和最大运动包络，载体实时更新动力学模型与速度限制。", x: 705, y: 384, time: 88 },
+      { icon: "🛑", category: "安全", title: "迁移过程中禁止误动作", why: "锁止未完成、零点未知或载体未稳定时，任何关节动作都可能造成碰撞。", solution: "采用独立安全总线、受控上电状态机与双确认机制；未通过校验时只允许低功率自检。", x: 540, y: 185, time: 62 }
+    ],
+    markup: `
+      <line x1="48" y1="438" x2="892" y2="438" class="svg-floor" />
+      <text x="58" y="70" class="svg-muted-text">DESKTOP BASE → MOBILE ROBOT BASE</text>
+      <g id="p2Desk">
+        <rect x="64" y="360" width="260" height="72" rx="20" class="svg-metal" />
+        <rect x="106" y="300" width="174" height="60" rx="18" class="svg-metal-soft" />
+        <text x="149" y="337" class="svg-muted-text">DESKTOP</text>
+        <circle cx="194" cy="292" r="32" class="svg-accent-stroke"/><circle cx="194" cy="292" r="18" class="svg-joint-inner"/>
+      </g>
+      <g id="p2Arm">
+        <g transform="translate(194 292)"><circle r="31" class="svg-joint"/><circle r="18" class="svg-joint-inner"/><circle r="6" class="svg-accent"/></g>
+        <rect x="209" y="218" width="128" height="36" rx="17" transform="rotate(-28 209 218)" class="svg-metal" />
+        <g transform="translate(328 220)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
+        <rect x="340" y="211" width="112" height="32" rx="15" transform="rotate(20 340 211)" class="svg-metal" />
+        <g transform="translate(451 253)"><circle r="24" class="svg-joint"/><circle r="12" class="svg-joint-inner"/></g>
+        <rect x="469" y="241" width="80" height="28" rx="13" transform="rotate(-18 469 241)" class="svg-metal" />
+        <g transform="translate(548 226)"><circle r="19" class="svg-accent-stroke"/><circle r="9" class="svg-joint-inner"/></g>
+        <g transform="translate(570 219)"><rect width="44" height="40" rx="13" class="svg-metal"/><path d="M36 7l32-11M39 17l36 3M38 27l34 17" class="svg-detail" stroke-width="8"/></g>
+      </g>
+      <g id="p2Mobile">
+        <rect x="674" y="340" width="192" height="90" rx="27" class="svg-metal" />
+        <circle cx="714" cy="432" r="22" class="svg-metal-soft"/><circle cx="824" cy="432" r="22" class="svg-metal-soft"/>
+        <rect x="716" y="235" width="108" height="107" rx="30" class="svg-metal" />
+        <path d="M736 273h68M770 247v79" class="svg-detail" opacity=".35" />
+        <circle cx="705" cy="278" r="29" class="svg-accent-stroke"/><circle cx="705" cy="278" r="16" class="svg-joint-inner"/>
+      </g>
+      <g id="p2Data" opacity="0">
+        <path d="M588 116h246" class="svg-cable"/><text x="603" y="97" class="svg-label">LOAD MASS · INERTIA · SKILLS · LIMITS</text>
+      </g>
+      <g id="p2Frame" opacity="0">
+        <path d="M680 252h78M705 226v80" class="svg-danger" />
+        <text x="736" y="222" class="svg-muted-text">AUTO CALIBRATION</text>
+      </g>
+    `,
+    animate(t) {
+      const p = easeInOut(Math.min(t / 0.82, 1));
+      transform("p2Arm", 500 * p, -32 * Math.sin(p * Math.PI), 8 * Math.sin(p * Math.PI), 194, 292);
+      opacity("p2Data", clamp((t - 0.78) / 0.12));
+      opacity("p2Frame", clamp((t - 0.84) / 0.12));
+    }
+  },
+  aerialCoordination: {
+    kicker: "GENERATION 02 · CHAPTER 02 / FLIGHT-ARM COORDINATION",
+    title: "飞臂协同控制",
+    goal: "先装配飞行平台，再接入轻量小臂，通过视觉伺服和柔顺控制完成低作用力抓取。",
+    acceptance: "载荷变化下稳定悬停；抓取反力可控；失效时物体不会无保护坠落。",
+    status: ["无人机框架展开", "轻量飞臂接入", "目标视觉锁定", "柔顺抓取完成"],
+    issues: [
+      { icon: "🔋", category: "载荷", title: "机械臂重量侵蚀续航", why: "飞行平台对质量、重心和气动阻力极其敏感，完整人形手臂通常不适合直接上天。", solution: "采用专用轻量小臂、低自由度机构、空心线束和明确的载荷预算；只复用接口协议与末端工具。", x: 382, y: 318, time: 42 },
+      { icon: "↔️", category: "飞控", title: "抓取反力扰动姿态", why: "机械臂运动和接触目标都会产生反作用力、反作用扭矩与重心变化。", solution: "将飞控与机械臂力控联合优化，使用柔顺关节、扰动观测器和慢速接触策略。", x: 612, y: 288, time: 70 },
+      { icon: "👁️", category: "感知", title: "平台抖动下持续视觉伺服", why: "无人机、机械臂和目标可能同时运动，单次识别不足以完成精准接近。", solution: "融合深度相机、末端相机和惯导，持续更新目标位姿并闭环修正末端路径。", x: 786, y: 180, time: 82 },
+      { icon: "🪝", category: "安全", title: "断电不能直接掉落", why: "空中抓取物一旦脱落，会对人员和设备产生额外风险。", solution: "使用自保持夹爪、机械保险、载荷检测、受控释放区和任务级风险边界。", x: 765, y: 260, time: 94 }
+    ],
+    markup: `
+      <line x1="50" y1="438" x2="892" y2="438" class="svg-floor" />
+      <text x="58" y="70" class="svg-muted-text">DRONE ASSEMBLY → VISUAL SERVO → COMPLIANT GRASP</text>
+      <g id="p3Shelf">
+        <rect x="792" y="126" width="104" height="310" rx="12" class="svg-metal-soft" />
+        <path d="M792 217h104M792 309h104" class="svg-detail" opacity=".45" />
+        <rect id="p3Object" x="824" y="169" width="43" height="48" rx="9" class="svg-accent-stroke" />
+        <circle cx="846" cy="193" r="7" class="svg-accent" />
+      </g>
+      <g id="p3Drone" opacity="0">
+        <rect x="244" y="175" width="186" height="68" rx="26" class="svg-metal" />
+        <path d="M264 181l-84-60M410 181l86-60M264 238l-82 59M410 238l87 58" class="svg-detail" stroke-width="6" />
+        <ellipse cx="160" cy="108" rx="77" ry="12" class="svg-rotor" />
+        <ellipse cx="518" cy="108" rx="77" ry="12" class="svg-rotor" />
+        <ellipse cx="160" cy="309" rx="77" ry="12" class="svg-rotor" />
+        <ellipse cx="518" cy="309" rx="77" ry="12" class="svg-rotor" />
+        <path d="M292 199h90M337 181v44" class="svg-detail" opacity=".38" />
+        <circle cx="337" cy="244" r="29" class="svg-accent-stroke"/><circle cx="337" cy="244" r="16" class="svg-joint-inner"/>
+      </g>
+      <g id="p3Arm" opacity="0">
+        <g transform="translate(337 244)"><circle r="28" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
+        <rect x="354" y="256" width="124" height="32" rx="15" transform="rotate(23 354 256)" class="svg-metal" />
+        <g transform="translate(473 305)"><circle r="24" class="svg-joint"/><circle r="12" class="svg-joint-inner"/></g>
+        <rect x="492" y="290" width="107" height="30" rx="14" transform="rotate(-10 492 290)" class="svg-metal" />
+        <g transform="translate(601 286)"><circle r="21" class="svg-joint"/><circle r="10" class="svg-joint-inner"/></g>
+        <rect x="620" y="271" width="82" height="28" rx="13" transform="rotate(-17 620 271)" class="svg-metal" />
+        <g id="p3Gripper" transform="translate(705 248)">
+          <circle cx="0" cy="19" r="17" class="svg-accent-stroke" />
+          <path d="M14 11l43-20M15 20l48 3M13 29l39 24" class="svg-detail" stroke-width="7" />
+          <circle cx="36" cy="0" r="5" class="svg-joint"/><circle cx="42" cy="22" r="5" class="svg-joint"/><circle cx="31" cy="43" r="5" class="svg-joint"/>
+        </g>
+      </g>
+      <g id="p3Vision" opacity="0">
+        <path d="M425 207L824 193" class="svg-cable" /><circle cx="824" cy="193" r="54" class="svg-danger" />
+        <text x="622" y="145" class="svg-label">VISUAL SERVO LOCK</text>
+      </g>
+      <g id="p3Force" opacity="0"><path d="M692 311c55 40 84 37 110 3" class="svg-danger"/><text x="624" y="382" class="svg-muted-text">CONTACT FORCE → FLIGHT DISTURBANCE</text></g>
+    `,
+    animate(t) {
+      opacity("p3Drone", clamp(t / 0.22));
+      const assemble = easeOut(clamp((t - 0.18) / 0.28));
+      opacity("p3Arm", assemble);
+      transform("p3Arm", 0, 80 * (1 - assemble), -9 * (1 - assemble), 337, 244);
+      const fly = easeInOut(clamp((t - 0.42) / 0.38));
+      transform("p3Drone", 210 * fly, -56 * Math.sin(fly * Math.PI), 2.5 * Math.sin(t * Math.PI * 4), 337, 244);
+      transform("p3Arm", 210 * fly, 80 * (1 - assemble) - 56 * Math.sin(fly * Math.PI), -9 * (1 - assemble) + 2.5 * Math.sin(t * Math.PI * 4), 337, 244);
+      opacity("p3Vision", clamp((t - 0.65) / 0.12));
+      opacity("p3Force", clamp((t - 0.78) / 0.1));
+      const grasp = clamp((t - 0.82) / 0.16);
+      transform("p3Object", -18 * grasp, -84 * grasp, 0, 0, 0);
+    }
+  },
+  humanoidBalance: {
+    kicker: "GENERATION 03 · CHAPTER 03 / WHOLE-BODY MODEL",
+    title: "全身模型与动态平衡",
+    goal: "让头、双臂、手和腿脚进入统一身份、动力学模型与安全协调体系。",
+    acceptance: "模块组合受认证约束；自动更新全身模型；任一接口或智能体异常时进入可预测安全状态。",
+    status: ["模块接近", "接口锁止", "全身模型重建", "多智能体任务协同"],
+    issues: [
+      { icon: "🧍", category: "平衡", title: "换肢体后重建全身平衡", why: "头、手臂、手和腿的变化都会改变质心、惯量、支撑区域与步态稳定性。", solution: "第一代仅允许静态换装；连接后自动重建质心、惯量和关节限制，再逐级开放动作能力。", x: 472, y: 420, time: 86 },
+      { icon: "🧩", category: "标准", title: "同接口不代表任意乱插", why: "机械尺寸兼容，不等于电气、载荷、热管理和安全等级兼容。", solution: "建立接口等级、数字认证、组合白名单和自动拒绝机制。", x: 302, y: 244, time: 63 },
+      { icon: "🧠", category: "智能", title: "多个智能体必须统一协调", why: "局部智能如果各自优化，可能产生冲突动作、资源竞争或不一致的安全判断。", solution: "使用零件层、载体层、系统层三级控制，并由载体层掌握实时运动仲裁权。", x: 470, y: 285, time: 93 },
+      { icon: "🛡️", category: "安全", title: "单点失效不能导致肢体脱落", why: "在人附近工作的机器人必须在掉电、通信断开和锁止传感器故障时保持可控。", solution: "双机械锁、冗余检测、断电保持、降级模式与独立急停链路同时存在。", x: 637, y: 244, time: 72 }
+    ],
+    markup: `
+      <line x1="48" y1="458" x2="892" y2="458" class="svg-floor" />
+      <text x="58" y="70" class="svg-muted-text">FULL BODY ASSEMBLY · DIGITAL IDENTITY · MULTI-AGENT COORDINATION</text>
+      <g id="p4Torso">
+        <rect x="370" y="180" width="200" height="218" rx="54" class="svg-metal" />
+        <path d="M398 235h144M470 195v171" class="svg-detail" opacity=".34" />
+        <circle cx="470" cy="287" r="38" class="svg-accent-stroke" /><circle cx="470" cy="287" r="19" class="svg-joint-inner" /><circle cx="470" cy="287" r="8" class="svg-accent" />
+        <circle cx="370" cy="242" r="31" class="svg-accent-stroke"/><circle cx="570" cy="242" r="31" class="svg-accent-stroke"/>
+        <circle cx="415" cy="398" r="28" class="svg-accent-stroke"/><circle cx="525" cy="398" r="28" class="svg-accent-stroke"/>
+      </g>
+      <g id="p4Head">
+        <rect x="416" y="83" width="108" height="78" rx="28" class="svg-metal" />
+        <path d="M436 122h68" class="svg-detail" /><circle cx="441" cy="116" r="7" class="svg-accent"/><circle cx="499" cy="116" r="7" class="svg-accent"/>
+        <circle cx="470" cy="166" r="19" class="svg-accent-stroke" />
+      </g>
+      <g id="p4LeftArm">
+        <g transform="translate(335 242)"><circle r="30" class="svg-joint"/><circle r="17" class="svg-joint-inner"/></g>
+        <rect x="215" y="224" width="113" height="36" rx="17" class="svg-metal" />
+        <g transform="translate(205 242)"><circle r="25" class="svg-joint"/><circle r="13" class="svg-joint-inner"/></g>
+        <rect x="106" y="226" width="88" height="32" rx="15" class="svg-metal" />
+        <g transform="translate(94 242)"><circle r="20" class="svg-accent-stroke" /></g>
+        <g transform="translate(35 212)"><rect width="54" height="60" rx="18" class="svg-metal"/><path d="M8 10l-25-22M12 24l-31-2M12 39l-29 19M8 51l-18 29" class="svg-detail" stroke-width="8"/></g>
+      </g>
+      <g id="p4RightArm">
+        <g transform="translate(605 242)"><circle r="30" class="svg-joint"/><circle r="17" class="svg-joint-inner"/></g>
+        <rect x="612" y="224" width="113" height="36" rx="17" class="svg-metal" />
+        <g transform="translate(735 242)"><circle r="25" class="svg-joint"/><circle r="13" class="svg-joint-inner"/></g>
+        <rect x="746" y="226" width="88" height="32" rx="15" class="svg-metal" />
+        <g transform="translate(846 242)"><circle r="20" class="svg-accent-stroke" /></g>
+        <g transform="translate(852 212)"><rect width="54" height="60" rx="18" class="svg-metal"/><path d="M46 10l25-22M42 24l31-2M42 39l29 19M46 51l18 29" class="svg-detail" stroke-width="8"/></g>
+      </g>
+      <g id="p4LeftLeg">
+        <g transform="translate(415 424)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
+        <rect x="397" y="440" width="38" height="77" rx="18" class="svg-metal" />
+        <g transform="translate(416 514)"><circle r="22" class="svg-joint"/></g>
+      </g>
+      <g id="p4RightLeg">
+        <g transform="translate(525 424)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
+        <rect x="507" y="440" width="38" height="77" rx="18" class="svg-metal" />
+        <g transform="translate(526 514)"><circle r="22" class="svg-joint"/></g>
+      </g>
+      <g id="p4Network" opacity="0">
+        <path d="M470 164v241M335 242h270M415 424h110" class="svg-cable" />
+        <text x="605" y="363" class="svg-label">BODY MODEL UPDATED</text>
+      </g>
+      <g id="p4Drone" opacity="0" transform="translate(682 92) scale(.56)">
+        <rect x="0" y="36" width="152" height="54" rx="20" class="svg-metal" />
+        <path d="M20 42l-58-35M132 42l58-35M20 86l-58 36M132 86l58 36" class="svg-detail" stroke-width="6" />
+        <ellipse cx="-52" cy="0" rx="53" ry="10" class="svg-rotor"/><ellipse cx="203" cy="0" rx="53" ry="10" class="svg-rotor"/>
+        <ellipse cx="-52" cy="129" rx="53" ry="10" class="svg-rotor"/><ellipse cx="203" cy="129" rx="53" ry="10" class="svg-rotor"/>
+      </g>
+    `,
+    animate(t) {
+      const a = easeOut(clamp(t / 0.72));
+      transform("p4Head", 0, -110 * (1 - a), 0, 0, 0);
+      transform("p4LeftArm", -190 * (1 - a), 0, 0, 335, 242);
+      transform("p4RightArm", 190 * (1 - a), 0, 0, 605, 242);
+      transform("p4LeftLeg", -80 * (1 - a), 100 * (1 - a), 0, 415, 424);
+      transform("p4RightLeg", 80 * (1 - a), 100 * (1 - a), 0, 525, 424);
+      opacity("p4Network", clamp((t - 0.72) / 0.14));
+      opacity("p4Drone", clamp((t - 0.78) / 0.16));
+      transform("p4Drone", 0, -8 * Math.sin(t * Math.PI * 4), 0, 0, 0, "translate(682 92) scale(.56)");
+    }
+  }
+};
+
+function createToolEcosystemChapter() {
+  return {
+    id: "gen1-tool-ecosystem",
+    navLabel: "工具生态",
+    duration: 8600,
+    kicker: "GENERATION 01 · CHAPTER 02 / TOOL ECOSYSTEM",
+    title: "手与工具生态",
+    goal: "让同一条机械臂完成夹爪搬运、回站换装、灵巧手自动连接，并进入键盘或控制面板操作。",
+    acceptance: "夹爪、灵巧手和专用工具可被工具架定位与识别；换装后自动完成标定、载荷校验、技能加载和权限确认。",
+    status: ["夹爪搬运物体", "返回换装站", "夹爪解锁停入工具架", "灵巧手自动连接", "自动标定与技能加载", "灵巧手开始输入"],
+    issues: [
+      { icon: "📐", category: "标定", title: "工具中心点自动标定", why: "工具更换后末端坐标 TCP、接触方向和相机外参都会变化，旧轨迹不能直接复用。", solution: "模块身份证提供标称 TCP；通过定位销基准、视觉靶和受控探测完成自动校正。", x: 450, y: 126, time: 72 },
+      { icon: "⚖️", category: "载荷", title: "工具重量与负载限制", why: "不同工具会改变手臂的质量、质心、可达范围和加速度上限。", solution: "连接时读取重量、惯量、最大力矩和姿态限制，并将其写入运动规划约束。", x: 524, y: 164, time: 68 },
+      { icon: "🧠", category: "软件", title: "技能自动加载", why: "夹爪搬运、灵巧手输入和专用工具操作需要不同的控制策略与失败恢复逻辑。", solution: "按经过认证的模块版本匹配技能包、参数模板和自检流程。", x: 609, y: 126, time: 78 },
+      { icon: "🛡️", category: "安全", title: "工具安全权限", why: "安装成功不等于可以执行高力、高速或人员附近的操作。", solution: "系统依据工具类型、载体状态、任务区域和操作等级逐级开放权限。", x: 613, y: 194, time: 84 },
+      { icon: "🧰", category: "定位", title: "工具架定位", why: "工具架与腕部接口必须具备重复定位基准，才能保证卸载和取用可靠。", solution: "工具架使用锥面、视觉标记和到位传感器确认工具停放与取用位置。", x: 777, y: 293, time: 48 },
+      { icon: "🧼", category: "可靠性", title: "接口磨损与污染", why: "重复换装会带来触点磨损、灰尘、液体和异物，从而影响供电、数据与锁止。", solution: "监测插拔次数、接触电阻和锁止状态；在异常时提示清洁、维护或禁止带载连接。", x: 681, y: 251, time: 58 }
+    ],
+    markup: `
+      <line x1="46" y1="450" x2="894" y2="450" class="svg-floor" />
+      <text x="58" y="68" class="svg-muted-text">TOOL ECOSYSTEM · GRIPPER → RACK → DEXTEROUS HAND → KEYBOARD</text>
+      <g id="g1EcoWorkcell">
+        <rect x="62" y="354" width="430" height="76" rx="23" class="svg-metal" />
+        <rect x="96" y="310" width="122" height="43" rx="11" class="svg-metal-soft" />
+        <path d="M115 325h84M115 339h61" class="svg-detail" opacity=".35" />
+        <rect x="350" y="328" width="109" height="20" rx="7" class="svg-metal-soft" />
+        <path d="M362 338h85" class="svg-detail" opacity=".32" />
+        <text x="116" y="400" class="svg-muted-text">WORKSTATION</text>
+      </g>
+      <g id="g1EcoKeyboard">
+        <rect x="265" y="370" width="160" height="38" rx="9" class="svg-metal-soft" />
+        <path d="M280 383h130M280 395h130M300 372v34M324 372v34M348 372v34M372 372v34M396 372v34" class="svg-detail" opacity=".38" />
+        <text x="287" y="429" class="svg-muted-text">INPUT PANEL</text>
+      </g>
+      <g id="g1EcoObject">
+        <rect x="472" y="312" width="44" height="44" rx="8" class="svg-accent-stroke" />
+        <circle cx="494" cy="334" r="7" class="svg-accent" />
+      </g>
+      <g id="g1EcoArm">
+        <rect x="138" y="306" width="105" height="46" rx="18" class="svg-metal" />
+        <circle cx="243" cy="312" r="30" class="svg-joint" /><circle cx="243" cy="312" r="16" class="svg-joint-inner" />
+        <rect x="255" y="244" width="135" height="37" rx="17" transform="rotate(-28 255 244)" class="svg-metal" />
+        <g transform="translate(379 236)"><circle r="26" class="svg-joint" /><circle r="13" class="svg-joint-inner" /></g>
+        <rect x="392" y="228" width="103" height="32" rx="15" transform="rotate(18 392 228)" class="svg-metal" />
+        <g transform="translate(493 260)"><circle r="22" class="svg-accent-stroke" /><circle r="10" class="svg-joint-inner" /></g>
+        <path d="M250 291C301 266 365 256 474 256" class="svg-cable" />
+      </g>
+      <g id="g1EcoGripper">
+        <circle cx="520" cy="272" r="20" class="svg-accent-stroke" />
+        <path d="M537 262l31-14M539 272l37 2M537 282l29 16" class="svg-detail" stroke-width="7" />
+        <circle cx="553" cy="252" r="4" class="svg-joint" /><circle cx="560" cy="275" r="4" class="svg-joint" /><circle cx="551" cy="296" r="4" class="svg-joint" />
+      </g>
+      <g id="g1EcoRack">
+        <rect x="680" y="126" width="194" height="288" rx="22" class="svg-metal-soft" />
+        <path d="M680 216h194M680 310h194" class="svg-detail" opacity=".32" />
+        <rect x="704" y="144" width="146" height="51" rx="13" class="svg-metal" />
+        <rect x="704" y="237" width="146" height="51" rx="13" class="svg-metal" />
+        <rect x="704" y="330" width="146" height="51" rx="13" class="svg-metal" />
+        <text x="704" y="404" class="svg-ui-micro" textLength="146" lengthAdjust="spacingAndGlyphs">TOOL CHANGE STATION</text>
+        <text x="787" y="178" class="svg-ui-micro">HAND</text>
+        <text x="787" y="271" class="svg-ui-micro">GRIPPER</text>
+        <text x="777" y="364" class="svg-ui-micro">SPECIAL</text>
+      </g>
+      <g id="g1EcoRackHand">
+        <circle cx="733" cy="170" r="17" class="svg-accent-stroke" />
+        <rect x="748" y="145" width="33" height="50" rx="11" class="svg-metal" />
+        <path d="M774 153l27-11M777 164l30-1M777 175l29 8M773 184l23 16" class="svg-detail" stroke-width="5" />
+      </g>
+      <g id="g1EcoRackGripper" opacity="0">
+        <circle cx="733" cy="263" r="17" class="svg-accent-stroke" />
+        <path d="M748 255l25-10M750 263l29 1M748 272l23 12" class="svg-detail" stroke-width="5" />
+      </g>
+      <g id="g1EcoSpecialTool">
+        <circle cx="733" cy="356" r="17" class="svg-accent-stroke" />
+        <path d="M749 348h33M766 348v18M755 366l22 12" class="svg-detail" stroke-width="5" />
+      </g>
+      <g id="g1EcoHand">
+        <circle cx="733" cy="170" r="20" class="svg-accent-stroke" />
+        <rect x="751" y="139" width="42" height="61" rx="14" class="svg-metal" />
+        <path d="M786 148l35-15M790 160l39-3M790 173l38 8M785 185l31 21" class="svg-detail" stroke-width="6" />
+        <circle cx="802" cy="145" r="4" class="svg-joint" /><circle cx="808" cy="162" r="4" class="svg-joint" /><circle cx="808" cy="181" r="4" class="svg-joint" />
+      </g>
+      <g id="g1EcoCalibration" opacity="0">
+        <rect x="334" y="92" width="302" height="112" rx="18" class="svg-metal-soft" />
+        <text x="357" y="123" class="svg-ui-title" textLength="156" lengthAdjust="spacingAndGlyphs">AUTO CALIBRATION</text>
+        <text x="357" y="150" class="svg-ui-copy" textLength="236" lengthAdjust="spacingAndGlyphs">TCP · MASS · LIMITS · PERMISSIONS</text>
+        <path d="M357 171h236" class="svg-cable" />
+        <text x="357" y="193" class="svg-ui-title" textLength="230" lengthAdjust="spacingAndGlyphs">SKILL LOADED: KEYBOARD INPUT</text>
+      </g>
+    `,
+    animate(t) {
+      const returnToRack = easeInOut(clamp((t - 0.18) / 0.25));
+      const dockGripper = easeOut(clamp((t - 0.43) / 0.1));
+      const connectHand = easeInOut(clamp((t - 0.5) / 0.18));
+      const operate = easeInOut(clamp((t - 0.76) / 0.18));
+      const armX = 184 * returnToRack - 175 * operate;
+      transform("g1EcoArm", armX, 0, 0, 243, 312);
+      transform("g1EcoGripper", 184 * returnToRack, 0, 0, 520, 272);
+      opacity("g1EcoGripper", 1 - dockGripper);
+      opacity("g1EcoRackGripper", dockGripper);
+      opacity("g1EcoRackHand", 1 - connectHand);
+      transform("g1EcoHand", -70 * connectHand - 175 * operate, 102 * connectHand + 106 * operate, 0, 733, 170);
+      opacity("g1EcoCalibration", clamp((t - 0.64) / 0.12));
+      transform("g1EcoObject", 0, -20 * clamp(t / 0.16), 0, 494, 334);
+    }
+  };
+}
+
+function createDispatchChapter() {
+  return {
+    id: "gen1-intelligent-dispatch",
+    navLabel: "智能调度",
+    duration: 10800,
+    kicker: "GENERATION 01 · CHAPTER 04 / INTELLIGENT DISPATCH",
+    title: "多模块与智能调度",
+    goal: "让桌面机械臂与移动载体机械臂作为独立资源同时在线，并由系统统一分配任务与安全权限。",
+    acceptance: "系统可显示每个模块的位置、工具、任务和健康状态；任务可在安全约束下重新分配。",
+    status: ["双机械臂在线", "新任务进入队列", "检查位置、能力与负载", "任务分配完成", "技能与状态同步", "无人机节点：研发中 / Offline"],
+    issues: [
+      { icon: "🔀", category: "协同", title: "多智能体任务冲突", why: "桌面输入、移动取放和共享通道可能争用同一资源或产生互相干扰的动作。", solution: "系统层做任务级冲突检测，载体层保留实时运动仲裁和避碰权。", x: 470, y: 164, time: 61 },
+      { icon: "📦", category: "资源", title: "模块资源调度", why: "空闲不代表可用；调度还要理解位置、工具、载荷、健康状态和任务时限。", solution: "为每个模块维护可用性、能力图谱和当前任务占用，再在约束下分配。", x: 470, y: 224, time: 48 },
+      { icon: "🧠", category: "技能", title: "技能兼容", why: "同一任务在不同手、工具或载体上可能需要不同版本的技能与参数。", solution: "按模块身份证、接口等级和技能版本进行匹配，并在执行前加载受认证的参数模板。", x: 470, y: 284, time: 70 },
+      { icon: "📡", category: "网络", title: "网络中断", why: "中央调度不可替代本地安全；网络波动不能让机械臂继续执行未知状态的任务。", solution: "模块和载体保留本地状态机，断链后按照任务等级受控暂停、保持或回撤。", x: 769, y: 103, time: 88 },
+      { icon: "🛡️", category: "安全", title: "安全优先级", why: "紧急停机、人员接近和载体不稳定必须优先于效率和任务完成率。", solution: "建立从急停、载体安全到任务优先级的分层仲裁，任何上层任务不得绕过。", x: 470, y: 345, time: 76 },
+      { icon: "⏸️", category: "任务", title: "任务抢占", why: "高优先级任务到达时，正在执行的任务必须能停在可恢复且安全的检查点。", solution: "把技能拆分为可中断状态，保存末端、工具和载体状态后再重新分配。", x: 530, y: 394, time: 82 },
+      { icon: "📍", category: "状态", title: "模块位置与可用性", why: "系统若不知道工具实际在哪个载体、是否锁止或是否被维护，就可能给出错误分配。", solution: "通过接口身份、锁止传感器、载体定位和健康心跳持续更新模块数字台账。", x: 180, y: 332, time: 38 }
+    ],
+    markup: `
+      <line x1="46" y1="450" x2="894" y2="450" class="svg-floor" />
+      <text x="58" y="68" class="svg-muted-text">MODULE OS · DESKTOP ARM-A + MOBILE ARM-B · SAFE TASK ORCHESTRATION</text>
+      <g id="g1DispatchDesktop">
+        <rect x="54" y="346" width="246" height="77" rx="22" class="svg-metal" />
+        <rect x="90" y="266" width="112" height="72" rx="14" class="svg-metal-soft" />
+        <path d="M109 293h74M109 308h58" class="svg-detail" opacity=".4" />
+        <rect x="104" y="353" width="111" height="29" rx="8" class="svg-metal-soft" />
+        <path d="M114 364h91M126 353v29M148 353v29M170 353v29M192 353v29" class="svg-detail" opacity=".35" />
+        <circle cx="232" cy="326" r="25" class="svg-accent-stroke" /><circle cx="232" cy="326" r="12" class="svg-joint-inner" />
+        <rect x="238" y="292" width="63" height="27" rx="12" transform="rotate(-24 238 292)" class="svg-metal" />
+        <g transform="translate(296 280)"><circle r="19" class="svg-joint" /></g>
+        <g id="g1DispatchDesktopHand" transform="translate(309 267)">
+          <circle cx="0" cy="0" r="15" class="svg-accent-stroke" /><rect x="12" y="-18" width="28" height="37" rx="9" class="svg-metal" />
+          <path d="M35-12l24-8M37-3l27 0M36 7l24 8" class="svg-detail" stroke-width="4" />
+        </g>
+        <text x="82" y="409" class="svg-ui-micro" textLength="190" lengthAdjust="spacingAndGlyphs">ARM-A · DESKTOP · HAND-A</text>
+      </g>
+      <g id="g1DispatchMobile">
+        <rect x="650" y="347" width="222" height="68" rx="23" class="svg-metal" />
+        <circle cx="690" cy="416" r="17" class="svg-metal-soft" /><circle cx="829" cy="416" r="17" class="svg-metal-soft" />
+        <rect x="704" y="279" width="106" height="67" rx="21" class="svg-metal-soft" />
+        <circle cx="697" cy="301" r="24" class="svg-accent-stroke" /><circle cx="697" cy="301" r="11" class="svg-joint-inner" />
+        <rect x="714" y="268" width="72" height="25" rx="12" transform="rotate(-25 714 268)" class="svg-metal" />
+        <g transform="translate(779 253)"><circle r="18" class="svg-joint" /></g>
+        <g id="g1DispatchMobileTool" transform="translate(794 246)">
+          <circle cx="0" cy="0" r="15" class="svg-accent-stroke" /><path d="M13-8l26-12M15 0l30 1M13 8l24 14" class="svg-detail" stroke-width="5" />
+        </g>
+        <text x="670" y="381" class="svg-ui-micro" textLength="168" lengthAdjust="spacingAndGlyphs">ARM-B · MOBILE · TOOL-B</text>
+      </g>
+      <g id="g1DispatchObject">
+        <rect x="845" y="254" width="32" height="33" rx="6" class="svg-accent-stroke" />
+        <circle cx="861" cy="270" r="5" class="svg-accent" />
+      </g>
+      <g id="g1DispatchPanel">
+        <rect x="334" y="110" width="282" height="294" rx="24" class="svg-metal-soft" />
+        <rect x="354" y="132" width="242" height="40" rx="11" class="svg-metal" />
+        <text x="373" y="158" class="svg-ui-title" textLength="194" lengthAdjust="spacingAndGlyphs">MODULE OS · TASK QUEUE</text>
+        <rect x="354" y="190" width="242" height="39" rx="10" class="svg-metal" />
+        <text x="371" y="216" class="svg-ui-copy" textLength="202" lengthAdjust="spacingAndGlyphs">ARM-A · DESKTOP · HAND-A · READY</text>
+        <rect x="354" y="239" width="242" height="39" rx="10" class="svg-metal" />
+        <text x="371" y="265" class="svg-ui-copy" textLength="202" lengthAdjust="spacingAndGlyphs">ARM-B · MOBILE · TOOL-B · READY</text>
+        <rect x="354" y="328" width="242" height="55" rx="12" class="svg-metal" />
+        <text x="372" y="352" class="svg-ui-title" textLength="126" lengthAdjust="spacingAndGlyphs">SAFETY PRIORITY</text>
+        <text x="372" y="373" class="svg-ui-copy" textLength="168" lengthAdjust="spacingAndGlyphs">E-STOP · CARRIER · TASK</text>
+      </g>
+      <g id="g1DispatchQueue" opacity="0">
+        <rect x="354" y="284" width="242" height="34" rx="10" class="svg-accent-stroke" />
+        <text x="372" y="307" class="svg-ui-title" textLength="192" lengthAdjust="spacingAndGlyphs">NEW: PREPARE INGREDIENTS</text>
+      </g>
+      <g id="g1DispatchChecks" opacity="0">
+        <path d="M372 202h12l7 8 15-16M372 251h12l7 8 15-16" class="svg-detail" />
+        <text x="371" y="307" class="svg-ui-copy" textLength="202" lengthAdjust="spacingAndGlyphs">CHECK POSITION · LOAD · SKILL</text>
+      </g>
+      <g id="g1DispatchAssignment" opacity="0">
+        <path d="M616 285C653 279 680 276 724 280" class="svg-cable" />
+        <rect x="375" y="284" width="203" height="34" rx="10" class="svg-accent-stroke" />
+        <text x="392" y="307" class="svg-ui-title" textLength="164" lengthAdjust="spacingAndGlyphs">ASSIGN → ARM-B / TOOL-B</text>
+      </g>
+      <g id="g1DispatchSync" opacity="0">
+        <path d="M318 265C330 235 339 221 353 215M602 258C619 229 635 211 670 203" class="svg-cable" />
+      </g>
+      <g id="g1DispatchStateStrip" opacity="0">
+        <rect x="350" y="82" width="260" height="40" rx="13" class="svg-accent-stroke" />
+        <circle cx="373" cy="102" r="6" class="svg-accent" />
+        <text x="389" y="108" class="svg-ui-title" textLength="194" lengthAdjust="spacingAndGlyphs">ARM-B / TOOL-B · TASK SYNCED</text>
+      </g>
+      <g id="g1DispatchDrone">
+        <rect x="706" y="79" width="158" height="68" rx="16" class="svg-metal-soft" />
+        <path d="M737 111l-19-11M772 111l20-11M737 123l-19 11M772 123l20 11" class="svg-detail" stroke-width="4" opacity=".5" />
+        <rect x="739" y="105" width="31" height="23" rx="8" class="svg-metal" opacity=".6" />
+        <text x="795" y="108" class="svg-ui-micro">AERIAL</text>
+        <text x="795" y="128" class="svg-ui-micro">R&D / OFFLINE</text>
+      </g>
+    `,
+    animate(t) {
+      const online = easeOut(clamp(t / 0.14));
+      const taskQueued = easeOut(clamp((t - 0.16) / 0.14));
+      const checking = easeOut(clamp((t - 0.33) / 0.16));
+      const assignment = easeInOut(clamp((t - 0.53) / 0.16));
+      const syncing = easeOut(clamp((t - 0.7) / 0.14));
+      const collapse = easeInOut(clamp((t - 0.68) / 0.12));
+      const pick = easeInOut(clamp((t - 0.78) / 0.17));
+      opacity("g1DispatchDesktop", online);
+      opacity("g1DispatchMobile", online);
+      transform("g1DispatchDesktopHand", 0, -3 * Math.sin(t * Math.PI * 10), 0, 309, 267, "translate(309 267)");
+      opacity("g1DispatchQueue", taskQueued * (1 - clamp((t - 0.31) / 0.06)));
+      opacity("g1DispatchChecks", checking * (1 - clamp((t - 0.49) / 0.06)));
+      opacity("g1DispatchAssignment", assignment * (1 - clamp((t - 0.67) / 0.06)));
+      opacity("g1DispatchSync", syncing * (1 - collapse));
+      opacity("g1DispatchStateStrip", clamp((t - 0.68) / 0.08));
+      const panelScale = 1 - 0.3 * collapse;
+      const panelOffsetX = 141 * collapse;
+      const panelOffsetY = 42 * collapse;
+      transform("g1DispatchPanel", 0, 0, 0, 0, 0, `translate(${panelOffsetX} ${panelOffsetY}) scale(${panelScale})`);
+      transform("g1DispatchMobileTool", 0, 13 * pick, 0, 794, 246, "translate(794 246)");
+      transform("g1DispatchObject", -27 * pick, -27 * pick, 0, 861, 270);
+    }
+  };
+}
+
+function createRoadmapChapter({ id, navLabel, kicker, title, goal, acceptance, carrier, capability, issues }) {
+  const prefix = id.replace(/[^a-z0-9]/gi, "");
+  return {
+    id,
+    navLabel,
+    kicker,
+    title,
+    goal,
+    acceptance,
+    status: ["接口预检", "模块匹配", "能力配置", "章节准备完成"],
+    issues,
+    markup: `
+      <line x1="50" y1="438" x2="890" y2="438" class="svg-floor" />
+      <text x="58" y="70" class="svg-muted-text">${carrier.toUpperCase()} · SHARED INTERFACE PROTOCOL · FUTURE CHAPTER</text>
+      <g id="${prefix}Carrier">
+        <rect x="104" y="225" width="248" height="168" rx="38" class="svg-metal" />
+        <path d="M138 270h180M228 245v124" class="svg-detail" opacity=".3" />
+        <text x="149" y="338" class="svg-label">${carrier.toUpperCase()}</text>
+      </g>
+      <g id="${prefix}Interface">
+        <circle cx="470" cy="287" r="64" class="svg-accent-stroke" /><circle cx="470" cy="287" r="36" class="svg-joint-inner" />
+        <path d="M447 287h46M470 264v46" class="svg-detail" />
+        <text x="398" y="382" class="svg-muted-text">SMART INTERFACE</text>
+      </g>
+      <g id="${prefix}Capability">
+        <rect x="610" y="178" width="226" height="202" rx="26" class="svg-metal-soft" />
+        <path d="M640 236h164M640 282h131M640 328h151" class="svg-detail" opacity=".32" />
+        <text x="639" y="216" class="svg-label">${capability.toUpperCase()}</text>
+      </g>
+      <g id="${prefix}Data" opacity="0">
+        <path d="M356 287h50M534 287h66" class="svg-cable" />
+        <text x="397" y="166" class="svg-label">MODEL · LIMITS · SAFETY</text>
+      </g>
+    `,
+    animate(t) {
+      const approach = easeInOut(clamp((t - 0.16) / 0.58));
+      transform(`${prefix}Capability`, -74 * (1 - approach), 0, 0, 0, 0);
+      opacity(`${prefix}Data`, clamp((t - 0.65) / 0.15));
+    }
+  };
+}
+
+const generations = [
+  {
+    id: "gen1-limb-platform",
+    label: "第一代",
+    title: "模块化机械臂平台",
+    description: "统一快换接口、一条模块化机械臂、多种手与工具，以及桌面和移动载体之间的模块调度。",
+    chapters: [
+      { id: "gen1-smart-interface", navLabel: "智能接口", ...sceneLibrary.smartInterface },
+      createRoadmapChapter({
+        id: "gen1-tool-ecosystem", navLabel: "工具生态", kicker: "GENERATION 01 · CHAPTER 02 / TOOL ECOSYSTEM", title: "手与工具生态", goal: "在统一接口上定义夹爪、灵巧手与专用工具的兼容、识别和标定流程。", acceptance: "工具架、工具身份、载荷校验与技能加载的演示结构已就绪。", carrier: "Tool change station", capability: "gripper · hand · specialty tool", issues: [
+          { icon: "🧰", category: "生态", title: "工具模块待接入", why: "本章节将在下一里程碑展示真实换装流程。", solution: "先保留统一接口、工具身份和安全权限的场景结构。", x: 470, y: 287, time: 58 }
+        ]
+      }),
+      { id: "gen1-arm-migration", navLabel: "整臂迁移", ...sceneLibrary.armMigration },
+      createRoadmapChapter({
+        id: "gen1-intelligent-dispatch", navLabel: "智能调度", kicker: "GENERATION 01 · CHAPTER 04 / INTELLIGENT DISPATCH", title: "多模块与智能调度", goal: "预留桌面、移动载体与未来空中节点的统一任务调度结构。", acceptance: "模块状态、任务队列和安全优先级的界面结构已就绪。", carrier: "Module operating system", capability: "status · task · safety", issues: [
+          { icon: "🔀", category: "协同", title: "多智能体调度待接入", why: "本章节将在下一里程碑展示双机械臂与任务分配。", solution: "先保留模块状态、任务分配和安全仲裁的数据结构。", x: 470, y: 287, time: 62 }
+        ]
+      })
+    ]
+  },
+  {
+    id: "gen2-aerial-platform",
+    label: "第二代",
+    title: "空中操作平台",
+    description: "复用接口协议、模块身份证和调度系统，以专用轻量工具进入高处检查与空中操作。",
+    chapters: [
+      createRoadmapChapter({
+        id: "gen2-lightweight-flight-interface", navLabel: "轻量飞行接口", kicker: "GENERATION 02 · CHAPTER 01 / LIGHTWEIGHT FLIGHT INTERFACE", title: "轻量飞行接口", goal: "将通用协议收敛为适合飞行平台的轻量机械、电源、数据和安全接口。", acceptance: "飞行平台仅认证轻量模块；接口可上报质量、重心、功耗与任务边界。", carrier: "Aerial carrier", capability: "mass · power · center of gravity", issues: [
+          { icon: "🔋", category: "载荷", title: "飞行接口必须管理重量预算", why: "空中平台对每个模块的质量、功耗和重心变化都十分敏感。", solution: "模块在连接前上报质量、功耗和重心，飞控根据预算决定是否允许接入。", x: 470, y: 287, time: 50 },
+          { icon: "🔒", category: "机械", title: "接口要兼顾轻量与断电保持", why: "飞行振动和突发姿态变化不能依赖磁力单独承载。", solution: "以轻量锥面定位和自保持锁止承担载荷，磁力只服务于捕获与找正。", x: 370, y: 287, time: 72 }
+        ]
+      }),
+      { id: "gen2-flight-arm-coordination", navLabel: "飞臂协同控制", ...sceneLibrary.aerialCoordination },
+      createRoadmapChapter({
+        id: "gen2-high-altitude-grasp", navLabel: "高处检查与轻量抓取", kicker: "GENERATION 02 · CHAPTER 03 / HIGH-ALTITUDE INSPECTION", title: "高处检查与轻量抓取", goal: "以视觉、轻量末端工具和受控接触完成高处检查与小件抓取。", acceptance: "任务在载荷、接触力和失效保护边界内完成；不将完整人形机械臂直接挂载到飞行平台。", carrier: "High-altitude work", capability: "vision · compliant grasp · protected release", issues: [
+          { icon: "👁️", category: "感知", title: "高处目标需要持续视觉闭环", why: "平台、机械臂与目标都可能移动，单次识别无法保证接近精度。", solution: "融合惯导、深度相机和末端视觉，持续修正目标位姿与末端路径。", x: 720, y: 270, time: 58 },
+          { icon: "🪝", category: "安全", title: "抓取失效需要受控保护", why: "高处作业中的掉落或意外释放会放大风险。", solution: "采用自保持末端、载荷检测、受控释放区和任务级风险边界。", x: 470, y: 287, time: 84 }
+        ]
+      })
+    ]
+  },
+  {
+    id: "gen3-humanoid-platform",
+    label: "第三代",
+    title: "模块化人形平台",
+    description: "将上肢、腿部与全身模型纳入统一认证、质量惯量重建、动态平衡和安全控制体系。",
+    chapters: [
+      createRoadmapChapter({
+        id: "gen3-upper-limb-modularity", navLabel: "上肢模块化", kicker: "GENERATION 03 · CHAPTER 01 / UPPER-LIMB MODULARITY", title: "上肢模块化", goal: "将肩、手臂、手和末端工具纳入接口等级、组合认证与安全权限体系。", acceptance: "上肢模块完成身份识别、载荷校验和运动学模型装载后才开放动作能力。", carrier: "Upper-body carrier", capability: "shoulder · arm · hand · tool", issues: [
+          { icon: "🧩", category: "标准", title: "同接口不代表任意上肢可互换", why: "机械尺寸相同不代表载荷、电气、热管理和安全等级兼容。", solution: "采用接口等级、数字认证和组合白名单，拒绝未认证的装配。", x: 470, y: 287, time: 56 },
+          { icon: "🦾", category: "动力学", title: "上肢更换会改变动作边界", why: "不同手臂和工具改变可达范围、惯量和碰撞包络。", solution: "连接后重新加载运动学、惯量和软限位，逐级开放速度与力量。", x: 730, y: 270, time: 82 }
+        ]
+      }),
+      createRoadmapChapter({
+        id: "gen3-legs-and-load-interface", navLabel: "腿部与承载接口", kicker: "GENERATION 03 · CHAPTER 02 / LEGS AND LOAD INTERFACE", title: "腿部与承载接口", goal: "将髋、膝、踝和足底承载结构接入可验证的模块化接口体系。", acceptance: "断电保持、足底受力监测和载荷等级校验完成后，才允许进入动态动作验证。", carrier: "Lower-body carrier", capability: "hip · knee · ankle · support", issues: [
+          { icon: "🦿", category: "承载", title: "腿部接口承受复杂冲击", why: "行走时接口同时面对周期载荷、剪切、扭矩和偶发冲击。", solution: "使用机械定位、双锁止和载荷监测，磁力只用于装配捕获。", x: 470, y: 287, time: 52 },
+          { icon: "👣", category: "安全", title: "足底状态决定动作权限", why: "支撑状态不明确时开放关节动作会威胁平衡。", solution: "足底受力、锁止状态和姿态估计共同决定可用动作等级。", x: 732, y: 270, time: 82 }
+        ]
+      }),
+      { id: "gen3-whole-body-balance", navLabel: "全身模型与动态平衡", ...sceneLibrary.humanoidBalance }
+    ]
+  }
 ];
-let activeStage=0,progress=0,playing=false,lastTimestamp=null,animationFrame=null;
-const tabs=[...document.querySelectorAll(".stage-tab")];
-function clamp(v){return Math.max(0,Math.min(1,v))}function easeOut(v){return 1-Math.pow(1-v,3)}function easeInOut(v){return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2}function opacity(id,v){const n=$(id);if(n)n.setAttribute("opacity",String(clamp(v)))}function transform(id,x=0,y=0,r=0,cx=0,cy=0,prefix=""){const n=$(id);if(!n)return;const local=`translate(${x} ${y}) rotate(${r} ${cx} ${cy})`;n.setAttribute("transform",prefix?`${prefix} ${local}`:local)}
-function renderStage(){const s=stageData[activeStage];$("stageKicker").textContent=s.kicker;$("stageTitle").textContent=s.title;$("stageGoal").textContent=s.goal;$("acceptanceText").textContent=s.acceptance;$("sceneContent").innerHTML=s.markup;$("issueCount").textContent=`${s.issues.length} 个难点`;tabs.forEach((t,i)=>{const sel=i===activeStage;t.setAttribute("aria-selected",String(sel));t.tabIndex=sel?0:-1});$("issueList").innerHTML="";s.issues.forEach((issue,index)=>{const b=document.createElement("button");b.type="button";b.className="issue-button";b.innerHTML=`<span class="issue-icon" aria-hidden="true">${issue.icon}</span><span><b>${issue.title}</b><small>${issue.category}</small></span><time>${issue.time}%</time>`;b.addEventListener("click",()=>selectIssue(index,true));$("issueList").appendChild(b)});setProgress(0);selectIssue(0,false)}
-function selectIssue(index,jump){const i=stageData[activeStage].issues[index];[...$("issueList").children].forEach((b,n)=>b.setAttribute("aria-pressed",String(n===index)));$("issueCategory").textContent=i.category;$("issueTitle").textContent=i.title;$("issueWhy").textContent=i.why;$("issueSolution").textContent=i.solution;$("issueTime").textContent=`时间点 ${i.time}%`;$("hotspotRing").setAttribute("transform",`translate(${i.x} ${i.y})`);$("hotspotRing").setAttribute("opacity","1");if(jump){stopAnimation();setProgress(i.time)}}
-function updateStatus(t){const s=stageData[activeStage],i=Math.min(s.status.length-1,Math.floor(t*s.status.length));$("sceneStatus").textContent=s.status[i];$("sceneStatusDot").style.background=t>=.96?"var(--success)":"var(--accent)"}
-function setProgress(v){progress=Math.max(0,Math.min(100,Number(v)));$("timeline").value=progress;$("timelineValue").textContent=`${Math.round(progress)}%`;const t=progress/100;stageData[activeStage].animate(t);updateStatus(t)}
-function frame(ts){if(!playing)return;if(lastTimestamp===null)lastTimestamp=ts;const d=ts-lastTimestamp;lastTimestamp=ts;const n=progress+d/52;if(n>=100){setProgress(100);stopAnimation();return}setProgress(n);animationFrame=requestAnimationFrame(frame)}function startAnimation(){if(progress>=100)setProgress(0);playing=true;lastTimestamp=null;$("playButton").textContent="❚❚ 暂停";$("miniPlay").textContent="❚❚";animationFrame=requestAnimationFrame(frame)}function stopAnimation(){playing=false;lastTimestamp=null;$("playButton").textContent="▶ 播放";$("miniPlay").textContent="▶";if(animationFrame)cancelAnimationFrame(animationFrame)}function toggleAnimation(){playing?stopAnimation():startAnimation()}function setTheme(theme){document.documentElement.dataset.theme=theme;$("themeToggle").textContent=theme==="light"?"◑":"◐"}
-const preferredLight=window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches;setTheme(preferredLight?"light":"dark");$("themeToggle").addEventListener("click",()=>setTheme(document.documentElement.dataset.theme==="light"?"dark":"light"));$("playButton").addEventListener("click",toggleAnimation);$("miniPlay").addEventListener("click",toggleAnimation);$("resetButton").addEventListener("click",()=>{stopAnimation();setProgress(0);selectIssue(0,false)});$("timeline").addEventListener("input",e=>{stopAnimation();setProgress(e.target.value)});tabs.forEach(tab=>tab.addEventListener("click",()=>{stopAnimation();activeStage=Number(tab.dataset.stage);renderStage()}));renderStage();
+
+let activeGeneration = 0;
+let activeChapter = 0;
+let progress = 0;
+let playing = false;
+let lastTimestamp = null;
+let animationFrame = null;
+
+function clamp(value) { return Math.max(0, Math.min(1, value)); }
+function easeOut(value) { return 1 - Math.pow(1 - value, 3); }
+function easeInOut(value) { return value < .5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2; }
+function opacity(id, value) { const node = $(id); if (node) node.setAttribute("opacity", String(clamp(value))); }
+function transform(id, x = 0, y = 0, r = 0, cx = 0, cy = 0, prefix = "") {
+  const node = $(id);
+  if (!node) return;
+  const local = `translate(${x} ${y}) rotate(${r} ${cx} ${cy})`;
+  node.setAttribute("transform", prefix ? `${prefix} ${local}` : local);
+}
+
+function getActiveGeneration() { return generations[activeGeneration]; }
+function getActiveChapter() { return getActiveGeneration().chapters[activeChapter]; }
+
+function renderGenerationTabs() {
+  const container = $("generationTabs");
+  container.innerHTML = "";
+
+  generations.forEach((generation, index) => {
+    const button = document.createElement("button");
+    const selected = index === activeGeneration;
+    button.type = "button";
+    button.className = "generation-tab";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", String(selected));
+    button.setAttribute("aria-label", `${generation.label}：${generation.title}`);
+    button.tabIndex = selected ? 0 : -1;
+    button.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><b>${generation.label}</b><small>${generation.title}</small>`;
+    button.addEventListener("click", () => {
+      if (activeGeneration === index) return;
+      stopAnimation();
+      activeGeneration = index;
+      activeChapter = 0;
+      renderApp();
+    });
+    container.appendChild(button);
+  });
+}
+
+function renderChapterTabs() {
+  const generation = getActiveGeneration();
+  const container = $("chapterTabs");
+  container.innerHTML = "";
+  container.style.setProperty("--chapter-count", String(generation.chapters.length));
+  container.setAttribute("aria-label", `${generation.label}${generation.title}章节`);
+
+  generation.chapters.forEach((chapter, index) => {
+    const button = document.createElement("button");
+    const selected = index === activeChapter;
+    button.type = "button";
+    button.className = "chapter-tab";
+    button.setAttribute("role", "tab");
+    button.setAttribute("aria-selected", String(selected));
+    button.setAttribute("aria-label", `${generation.label}章节 ${index + 1}：${chapter.navLabel}`);
+    button.tabIndex = selected ? 0 : -1;
+    button.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><b>${chapter.navLabel}</b>`;
+    button.addEventListener("click", () => {
+      if (activeChapter === index) return;
+      stopAnimation();
+      activeChapter = index;
+      renderApp();
+    });
+    container.appendChild(button);
+  });
+}
+
+function renderChapter() {
+  const generation = getActiveGeneration();
+  const chapter = getActiveChapter();
+  $("generationKicker").textContent = `${generation.label.toUpperCase()} / PRODUCT PLATFORM`;
+  $("generationTitle").textContent = generation.title;
+  $("generationDescription").textContent = generation.description;
+  $("stageKicker").textContent = chapter.kicker;
+  $("stageTitle").textContent = chapter.title;
+  $("stageGoal").textContent = chapter.goal;
+  $("acceptanceText").textContent = chapter.acceptance;
+  $("sceneSvgTitle").textContent = `${generation.title} · ${chapter.title}`;
+  $("sceneContent").innerHTML = chapter.markup;
+  $("issueCount").textContent = `${chapter.issues.length} 个难点`;
+
+  $("issueList").innerHTML = "";
+  chapter.issues.forEach((issue, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "issue-button";
+    button.innerHTML = `
+      <span class="issue-icon" aria-hidden="true">${issue.icon}</span>
+      <span><b>${issue.title}</b><small>${issue.category}</small></span>
+      <time>${issue.time}%</time>
+    `;
+    button.addEventListener("click", () => selectIssue(index, true));
+    $("issueList").appendChild(button);
+  });
+
+  setProgress(0);
+  selectIssue(0, false, false);
+}
+
+function renderApp() {
+  renderGenerationTabs();
+  renderChapterTabs();
+  renderChapter();
+}
+
+function selectIssue(index, jump, showHotspot = jump) {
+  const issue = getActiveChapter().issues[index];
+  [...$("issueList").children].forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  $("issueCategory").textContent = issue.category;
+  $("issueTitle").textContent = issue.title;
+  $("issueWhy").textContent = issue.why;
+  $("issueSolution").textContent = issue.solution;
+  $("issueTime").textContent = `时间点 ${issue.time}%`;
+  if (showHotspot) {
+    $("hotspotRing").setAttribute("transform", `translate(${issue.x} ${issue.y})`);
+    $("hotspotRing").setAttribute("opacity", "1");
+  } else {
+    $("hotspotRing").setAttribute("opacity", "0");
+  }
+
+  if (jump) {
+    stopAnimation();
+    setProgress(issue.time);
+  }
+}
+
+function updateStatus(t) {
+  const chapter = getActiveChapter();
+  const index = Math.min(chapter.status.length - 1, Math.floor(t * chapter.status.length));
+  $("sceneStatus").textContent = chapter.status[index];
+  $("sceneStatusDot").style.background = t >= .96 ? "var(--success)" : "var(--accent)";
+}
+
+function setProgress(value) {
+  progress = Math.max(0, Math.min(100, Number(value)));
+  $("timeline").value = progress;
+  $("timelineValue").textContent = `${Math.round(progress)}%`;
+  const t = progress / 100;
+  getActiveChapter().animate(t);
+  updateStatus(t);
+}
+
+function frame(timestamp) {
+  if (!playing) return;
+  if (lastTimestamp === null) lastTimestamp = timestamp;
+  const delta = timestamp - lastTimestamp;
+  lastTimestamp = timestamp;
+  const duration = getActiveChapter().duration ?? 5200;
+  const next = progress + (delta / duration) * 100;
+  if (next >= 100) {
+    setProgress(100);
+    stopAnimation();
+    return;
+  }
+  setProgress(next);
+  animationFrame = requestAnimationFrame(frame);
+}
+
+function startAnimation() {
+  if (progress >= 100) setProgress(0);
+  playing = true;
+  lastTimestamp = null;
+  $("playButton").textContent = "❚❚ 暂停";
+  $("miniPlay").textContent = "❚❚";
+  animationFrame = requestAnimationFrame(frame);
+}
+
+function stopAnimation() {
+  playing = false;
+  lastTimestamp = null;
+  $("playButton").textContent = "▶ 播放";
+  $("miniPlay").textContent = "▶";
+  if (animationFrame) cancelAnimationFrame(animationFrame);
+}
+
+function toggleAnimation() { playing ? stopAnimation() : startAnimation(); }
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("themeToggle").textContent = theme === "light" ? "◑" : "◐";
+}
+
+const preferredLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+setTheme(preferredLight ? "light" : "dark");
+
+$("themeToggle").addEventListener("click", () => {
+  setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
+});
+
+$("playButton").addEventListener("click", toggleAnimation);
+$("miniPlay").addEventListener("click", toggleAnimation);
+$("resetButton").addEventListener("click", () => { stopAnimation(); setProgress(0); selectIssue(0, false, false); });
+$("timeline").addEventListener("input", (event) => { stopAnimation(); setProgress(event.target.value); });
+
+renderApp();
