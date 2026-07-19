@@ -76,6 +76,7 @@ function renderRobotHead({ id, x, y, scale = 1, connectorId = "" }) {
 function renderDexterousHand({ id = "", x, y, scale = 1, direction = 1, connectorId = "" }) {
   const identity = id ? ` id="${id}"` : "";
   const connector = connectorId ? ` class="connector-hotspot" data-connector-id="${connectorId}"` : "";
+  const partId = (part) => id ? ` id="${id}${part}"` : "";
   return `
     <g${identity} transform="translate(${x} ${y}) scale(${direction * scale} ${scale})">
       <g${connector}>
@@ -84,13 +85,11 @@ function renderDexterousHand({ id = "", x, y, scale = 1, direction = 1, connecto
       </g>
       <rect x="15" y="-29" width="50" height="58" rx="18" class="svg-metal" />
       <path d="M25-15h24M25-5h26M25 5h20" class="svg-detail" opacity=".36" />
-      <circle cx="29" cy="24" r="8" class="svg-joint" /><path d="M31 27l18 16 11 10" class="svg-detail" stroke-width="6" />
-      <circle cx="49" cy="43" r="5" class="svg-joint" /><circle cx="60" cy="53" r="4.5" class="svg-accent" />
-      <path d="M57-20l24-13 18 8M61-8l28-7 19 6M62 5l28 4 18 8M57 18l22 13 14 14" class="svg-detail" stroke-width="7" />
-      <circle cx="57" cy="-20" r="5" class="svg-joint" /><circle cx="81" cy="-33" r="4" class="svg-joint" /><circle cx="99" cy="-25" r="4" class="svg-accent" />
-      <circle cx="61" cy="-8" r="5" class="svg-joint" /><circle cx="89" cy="-15" r="4" class="svg-joint" /><circle cx="108" cy="-9" r="4" class="svg-accent" />
-      <circle cx="62" cy="5" r="5" class="svg-joint" /><circle cx="90" cy="9" r="4" class="svg-joint" /><circle cx="108" cy="17" r="4" class="svg-accent" />
-      <circle cx="57" cy="18" r="5" class="svg-joint" /><circle cx="79" cy="31" r="4" class="svg-joint" /><circle cx="93" cy="45" r="4" class="svg-accent" />
+      <g${partId("Thumb")}><circle cx="29" cy="24" r="8" class="svg-joint" /><path d="M31 27l18 16 11 10" class="svg-detail" stroke-width="6" /><circle cx="49" cy="43" r="5" class="svg-joint" /><circle cx="60" cy="53" r="4.5" class="svg-accent" /></g>
+      <g${partId("Finger1")}><path d="M57-20l24-13 18 8" class="svg-detail" stroke-width="7" /><circle cx="57" cy="-20" r="5" class="svg-joint" /><circle cx="81" cy="-33" r="4" class="svg-joint" /><circle cx="99" cy="-25" r="4" class="svg-accent" /></g>
+      <g${partId("Finger2")}><path d="M61-8l28-7 19 6" class="svg-detail" stroke-width="7" /><circle cx="61" cy="-8" r="5" class="svg-joint" /><circle cx="89" cy="-15" r="4" class="svg-joint" /><circle cx="108" cy="-9" r="4" class="svg-accent" /></g>
+      <g${partId("Finger3")}><path d="M62 5l28 4 18 8" class="svg-detail" stroke-width="7" /><circle cx="62" cy="5" r="5" class="svg-joint" /><circle cx="90" cy="9" r="4" class="svg-joint" /><circle cx="108" cy="17" r="4" class="svg-accent" /></g>
+      <g${partId("Finger4")}><path d="M57 18l22 13 14 14" class="svg-detail" stroke-width="7" /><circle cx="57" cy="18" r="5" class="svg-joint" /><circle cx="79" cy="31" r="4" class="svg-joint" /><circle cx="93" cy="45" r="4" class="svg-accent" /></g>
     </g>`;
 }
 
@@ -151,16 +150,54 @@ const sceneLibrary = {
       <g id="p1Tool" transform="translate(0 0)">
         ${renderDexterousHand({ id: "p1DexterousHand", x: 674, y: 230, scale: .72, connectorId: "phase1-wrist-tool" })}
       </g>
-      <g id="p1Signal" opacity="0">
-        <path d="M650 182C686 139 737 139 776 180" class="svg-cable" />
-        <text x="668" y="131" class="svg-label">POWER · DATA · ID · SAFETY</text>
+      <g id="p1CaptureField" opacity="0" transform="translate(620 229)">
+        <circle r="52" class="svg-magnetic-field" /><circle r="37" class="svg-magnetic-field" />
       </g>
+      <g id="p1Alignment" opacity="0">
+        <path d="M639 213l17 16-17 16" class="svg-alignment-key" />
+        <path d="M650 218h16M650 240h16" class="svg-alignment-key" opacity=".55" />
+      </g>
+      <g id="p1LockRing" opacity="0" transform="translate(620 229)">
+        <circle r="31" class="svg-lock-ring" /><path d="M-18-22h11M18-22h-11M-18 22h11M18 22h-11" class="svg-lock-tab" />
+      </g>
+      <g id="p1LockPins" opacity="0" transform="translate(620 229)">
+        <circle cx="-20" cy="0" r="4" class="svg-status-led" /><circle cx="20" cy="0" r="4" class="svg-status-led" />
+      </g>
+      <g id="p1Safety" opacity="0"><path d="M590 163h60l-10 18h-40z" class="svg-safety-line" /><text x="587" y="153" class="svg-ui-micro">SAFE LOCK</text></g>
+      <g id="p1Signal" opacity="0">
+        <path d="M650 172C692 124 751 127 797 174" class="svg-cable" />
+        <text x="674" y="117" class="svg-ui-micro">POWER</text><text x="727" y="117" class="svg-ui-micro">DATA</text><text x="774" y="117" class="svg-ui-micro">ID</text>
+      </g>
+      <g id="p1PowerChannel" opacity="0"><path d="M646 188h44" class="svg-power-line" /><circle cx="695" cy="188" r="4" class="svg-status-led" /></g>
+      <g id="p1DataChannel" opacity="0"><path d="M650 204h52" class="svg-data-line" /><circle cx="707" cy="204" r="4" class="svg-status-led" /></g>
+      <g id="p1IdentityChannel" opacity="0"><path d="M651 220h60" class="svg-safety-line" /><circle cx="716" cy="220" r="4" class="svg-status-led" /></g>
+      <g id="p1SelfCheck" opacity="0"><path d="M346 184h28l9 9 15-18" class="svg-detail" /><text x="342" y="165" class="svg-ui-micro">WRIST CHECK</text></g>
       <g id="p1Lock" opacity="0"><path d="M596 189l22-20 22 20" class="svg-detail"/><path d="M602 189v18h34v-18" class="svg-detail"/></g>
     `,
     animate(t) {
-      transform("p1Tool", -54 * easeOut(Math.min(t / 0.72, 1)), 0, -7 * (1 - t), 674, 230);
-      opacity("p1Signal", clamp((t - 0.73) / 0.16));
-      opacity("p1Lock", clamp((t - 0.61) / 0.12));
+      const approach = phase(t, .1, .25);
+      const capture = phase(t, .25, .38, easeOut);
+      const lock = phase(t, .44, .59);
+      const safe = phase(t, .6, .7);
+      const power = phase(t, .72, .79);
+      const data = phase(t, .79, .86);
+      const identity = phase(t, .86, .93);
+      const selfCheck = phase(t, .94, .99);
+      transform("p1Tool", -22 * approach - 32 * capture, 13 * (1 - approach), -8 * (1 - approach) + 1.5 * (1 - capture), 674, 230);
+      opacity("p1CaptureField", phase(t, .18, .28) * (1 - phase(t, .43, .52)));
+      transform("p1CaptureField", 0, 0, 42 * capture, 0, 0, "translate(620 229)");
+      opacity("p1Alignment", phase(t, .31, .44));
+      opacity("p1LockRing", lock);
+      transform("p1LockRing", 0, 0, -72 * (1 - lock) + 4 * oscillate(t, lock, 4), 0, 0, "translate(620 229)");
+      opacity("p1LockPins", phase(t, .55, .64));
+      opacity("p1Lock", lock);
+      opacity("p1Safety", safe);
+      opacity("p1Signal", phase(t, .72, .88));
+      opacity("p1PowerChannel", power);
+      opacity("p1DataChannel", data);
+      opacity("p1IdentityChannel", identity);
+      opacity("p1SelfCheck", selfCheck);
+      transform("p1Arm", 0, 0, selfCheck * oscillate(t, 1.2, 4), 323, 228);
     }
   },
   armMigration: {
@@ -197,15 +234,23 @@ const sceneLibrary = {
       </g>
       <g id="p2Arm">
         ${renderMechanicalJoint({ x: 194, y: 292, radius: 34, type: "shoulder", connectorId: "desktop-arm-shoulder" })}
-        <rect x="209" y="218" width="128" height="36" rx="17" transform="rotate(-28 209 218)" class="svg-metal" />
-        <path d="M209 280C246 263 286 239 318 225" class="svg-cable-guide" />
-        ${renderMechanicalJoint({ x: 328, y: 220, radius: 26, type: "elbow", connectorId: "phase1-elbow" })}
-        <rect x="340" y="211" width="112" height="32" rx="15" transform="rotate(20 340 211)" class="svg-metal" />
-        ${renderMechanicalJoint({ x: 451, y: 253, radius: 23, type: "elbow" })}
-        <rect x="469" y="241" width="80" height="28" rx="13" transform="rotate(-18 469 241)" class="svg-metal" />
-        ${renderMechanicalJoint({ x: 548, y: 226, radius: 18, type: "wrist", connectorId: "phase1-wrist-tool" })}
-        ${renderDexterousHand({ id: "p2Hand", x: 570, y: 219, scale: .45, connectorId: "phase1-wrist-tool" })}
+        <g id="p2UpperLink">
+          <rect x="209" y="218" width="128" height="36" rx="17" transform="rotate(-28 209 218)" class="svg-metal" />
+          <path d="M209 280C246 263 286 239 318 225" class="svg-cable-guide" />
+        </g>
+        <g id="p2ForeLink">
+          ${renderMechanicalJoint({ x: 328, y: 220, radius: 26, type: "elbow", connectorId: "phase1-elbow" })}
+          <rect x="340" y="211" width="112" height="32" rx="15" transform="rotate(20 340 211)" class="svg-metal" />
+          ${renderMechanicalJoint({ x: 451, y: 253, radius: 23, type: "elbow" })}
+          <g id="p2WristLink">
+            <rect x="469" y="241" width="80" height="28" rx="13" transform="rotate(-18 469 241)" class="svg-metal" />
+            ${renderMechanicalJoint({ x: 548, y: 226, radius: 18, type: "wrist", connectorId: "phase1-wrist-tool" })}
+            ${renderDexterousHand({ id: "p2Hand", x: 570, y: 219, scale: .45, connectorId: "phase1-wrist-tool" })}
+          </g>
+        </g>
       </g>
+      <g id="p2FoldGuide" opacity="0"><path d="M212 184h132M290 160v93" class="svg-dashed" /><text x="194" y="145" class="svg-ui-micro">SAFE FOLD</text></g>
+      <g id="p2DeskRelease" opacity="0"><circle cx="194" cy="292" r="48" class="svg-lock-ring" /><text x="139" y="255" class="svg-ui-micro">RELEASED</text></g>
       <g id="p2Mobile">
         <rect x="674" y="340" width="192" height="90" rx="27" class="svg-metal" />
         <circle cx="714" cy="432" r="22" class="svg-metal-soft"/><circle cx="824" cy="432" r="22" class="svg-metal-soft"/>
@@ -220,12 +265,29 @@ const sceneLibrary = {
         <path d="M680 252h78M705 226v80" class="svg-danger" />
         <text x="736" y="222" class="svg-muted-text">AUTO CALIBRATION</text>
       </g>
+      <g id="p2Capture" opacity="0"><circle cx="705" cy="278" r="47" class="svg-magnetic-field" /><path d="M681 278h48M705 254v48" class="svg-alignment-key" /></g>
+      <g id="p2MobileLock" opacity="0"><circle cx="705" cy="278" r="39" class="svg-lock-ring" /><circle cx="731" cy="278" r="5" class="svg-status-led" /><text x="735" y="247" class="svg-ui-micro">TORQUE LOCK</text></g>
+      <g id="p2Model" opacity="0"><rect x="636" y="118" width="228" height="74" rx="13" class="svg-metal-soft" /><text x="654" y="142" class="svg-ui-title">MODEL RELOAD</text><text x="654" y="164" class="svg-ui-copy">FRAME · MASS · CoG · INERTIA</text><path d="M654 177h183" class="svg-data-line" /></g>
     `,
     animate(t) {
-      const p = easeInOut(Math.min(t / 0.82, 1));
-      transform("p2Arm", 500 * p, -32 * Math.sin(p * Math.PI), 8 * Math.sin(p * Math.PI), 194, 292);
-      opacity("p2Data", clamp((t - 0.78) / 0.12));
-      opacity("p2Frame", clamp((t - 0.84) / 0.12));
+      const fold = phase(t, .12, .28);
+      const release = phase(t, .28, .42);
+      const align = phase(t, .42, .57);
+      const transfer = phase(t, .58, .75);
+      const lock = phase(t, .75, .84);
+      const model = phase(t, .84, .93);
+      const calibrate = phase(t, .93, .99);
+      transform("p2ForeLink", 0, 0, 46 * fold * (1 - phase(t, .72, .88)), 328, 220);
+      transform("p2WristLink", 0, 0, -34 * fold * (1 - phase(t, .72, .88)), 548, 226);
+      transform("p2Arm", 511 * transfer, -19 * Math.sin(transfer * Math.PI) - 7 * align, 2.2 * Math.sin(transfer * Math.PI), 194, 292);
+      opacity("p2FoldGuide", fold * (1 - release));
+      opacity("p2DeskRelease", release * (1 - phase(t, .58, .66)));
+      opacity("p2Capture", phase(t, .62, .72) * (1 - lock));
+      opacity("p2MobileLock", lock);
+      opacity("p2Data", model);
+      opacity("p2Model", model);
+      opacity("p2Frame", calibrate);
+      transform("p2Arm", 511 * transfer, -19 * Math.sin(transfer * Math.PI) - 7 * align, 2.2 * Math.sin(transfer * Math.PI) + calibrate * oscillate(t, 1.1, 4), 194, 292);
     }
   },
   aerialCoordination: {
@@ -474,12 +536,18 @@ function createToolEcosystemChapter() {
         <circle cx="733" cy="263" r="17" class="svg-accent-stroke" />
         <path d="M748 255l25-10M750 263l29 1M748 272l23 12" class="svg-detail" stroke-width="5" />
       </g>
+      <g id="g1EcoRackLatch" opacity="0">
+        <path d="M709 246h20l8 9 14-18M709 276h20l8-9 14 18" class="svg-safety-line" />
+        <circle cx="766" cy="263" r="5" class="svg-status-led" />
+      </g>
       <g id="g1EcoSpecialTool">
         <circle cx="733" cy="356" r="17" class="svg-accent-stroke" />
         <rect x="748" y="343" width="26" height="20" rx="7" class="svg-metal" /><circle cx="763" cy="353" r="5" class="svg-sensor-window" />
         <path d="M774 348h10M774 358h10M755 366l22 12" class="svg-detail" stroke-width="4" />
       </g>
       ${renderDexterousHand({ id: "g1EcoHand", x: 733, y: 170, scale: .48, connectorId: "phase1-wrist-tool" })}
+      <g id="g1EcoHandCapture" opacity="0"><circle cx="494" cy="260" r="34" class="svg-magnetic-field" /><path d="M480 246l14 14-14 14" class="svg-alignment-key" /></g>
+      <g id="g1EcoHandLock" opacity="0"><circle cx="494" cy="260" r="25" class="svg-lock-ring" /><circle cx="514" cy="260" r="4" class="svg-status-led" /></g>
       <g id="g1EcoCalibration" opacity="0">
         <rect x="334" y="92" width="302" height="112" rx="18" class="svg-metal-soft" />
         <text x="357" y="123" class="svg-ui-title" textLength="156" lengthAdjust="spacingAndGlyphs">AUTO CALIBRATION</text>
@@ -487,22 +555,36 @@ function createToolEcosystemChapter() {
         <path d="M357 171h236" class="svg-cable" />
         <text x="357" y="193" class="svg-ui-title" textLength="230" lengthAdjust="spacingAndGlyphs">SKILL LOADED: KEYBOARD INPUT</text>
       </g>
+      <g id="g1EcoKeyPress" opacity="0">
+        <rect x="302" y="374" width="16" height="11" rx="3" class="svg-key-active" /><rect x="348" y="387" width="16" height="11" rx="3" class="svg-key-active" /><rect x="394" y="374" width="16" height="11" rx="3" class="svg-key-active" />
+      </g>
     `,
     animate(t) {
-      const returnToRack = easeInOut(clamp((t - 0.18) / 0.25));
-      const dockGripper = easeOut(clamp((t - 0.43) / 0.1));
-      const connectHand = easeInOut(clamp((t - 0.5) / 0.18));
-      const operate = easeInOut(clamp((t - 0.76) / 0.18));
+      const carry = phase(t, .02, .14, easeOut);
+      const returnToRack = phase(t, .16, .34);
+      const dockGripper = phase(t, .35, .47, easeOut);
+      const connectHand = phase(t, .5, .66);
+      const calibrate = phase(t, .68, .8);
+      const operate = phase(t, .82, .96);
       const armX = 184 * returnToRack - 175 * operate;
-      transform("g1EcoArm", armX, 0, 0, 243, 312);
-      transform("g1EcoGripper", 184 * returnToRack, 0, 0, 520, 272);
+      transform("g1EcoArm", armX, -10 * carry + 4 * operate, 4 * returnToRack - 5 * operate, 243, 312);
+      transform("g1EcoGripper", 184 * returnToRack, -20 * carry, 2.5 * returnToRack, 520, 272);
       opacity("g1EcoGripper", 1 - dockGripper);
       opacity("g1EcoRackGripper", dockGripper);
+      opacity("g1EcoRackLatch", phase(t, .4, .5));
       opacity("g1EcoRackHand", 1 - connectHand);
       const handScale = .48;
-      transform("g1EcoHand", (-70 * connectHand - 175 * operate) / handScale, (102 * connectHand + 106 * operate) / handScale, 0, 0, 0, "translate(733 170) scale(.48)");
-      opacity("g1EcoCalibration", clamp((t - 0.64) / 0.12));
-      transform("g1EcoObject", 0, -20 * clamp(t / 0.16), 0, 494, 334);
+      transform("g1EcoHand", (-70 * connectHand - 175 * operate) / handScale, (102 * connectHand + 106 * operate) / handScale, -8 * (1 - connectHand) + 5 * operate, 0, 0, "translate(733 170) scale(.48)");
+      opacity("g1EcoHandCapture", phase(t, .51, .58) * (1 - phase(t, .66, .72)));
+      opacity("g1EcoHandLock", phase(t, .61, .69));
+      opacity("g1EcoCalibration", calibrate);
+      opacity("g1EcoKeyPress", operate);
+      transform("g1EcoHandFinger1", 0, -6 * phase(t, .85, .89), 0, 57, -20);
+      transform("g1EcoHandFinger2", 0, 6 * phase(t, .88, .92), 0, 61, -8);
+      transform("g1EcoHandFinger3", 0, -6 * phase(t, .91, .95), 0, 62, 5);
+      transform("g1EcoHandFinger4", 0, 5 * phase(t, .94, .98), 0, 57, 18);
+      transform("g1EcoHandThumb", 0, 4 * operate, 0, 29, 24);
+      transform("g1EcoObject", 0, -20 * carry, 0, 494, 334);
     }
   };
 }
@@ -552,6 +634,7 @@ function createDispatchChapter() {
           <circle cx="0" cy="0" r="15" class="svg-accent-stroke" /><rect x="12" y="-18" width="28" height="37" rx="9" class="svg-metal" />
           <path d="M35-12l24-8M37-3l27 0M36 7l24 8" class="svg-detail" stroke-width="4" />
         </g>
+        <g id="g1DispatchDesktopKeys" opacity="0"><rect x="118" y="356" width="12" height="8" rx="2" class="svg-key-active" /><rect x="151" y="368" width="12" height="8" rx="2" class="svg-key-active" /><rect x="184" y="356" width="12" height="8" rx="2" class="svg-key-active" /></g>
         <text x="82" y="409" class="svg-ui-micro" textLength="190" lengthAdjust="spacingAndGlyphs">ARM-A · DESKTOP · HAND-A</text>
       </g>
       <g id="g1DispatchMobile">
@@ -564,6 +647,7 @@ function createDispatchChapter() {
         <g id="g1DispatchMobileTool" transform="translate(794 246)">
           <circle cx="0" cy="0" r="15" class="svg-accent-stroke" /><path d="M13-8l26-12M15 0l30 1M13 8l24 14" class="svg-detail" stroke-width="5" />
         </g>
+        <g id="g1DispatchSelectedNode" opacity="0"><circle cx="697" cy="301" r="39" class="svg-selection-ring" /><text x="716" y="240" class="svg-ui-micro">SELECTED</text></g>
         <text x="670" y="381" class="svg-ui-micro" textLength="168" lengthAdjust="spacingAndGlyphs">ARM-B · MOBILE · TOOL-B</text>
       </g>
       <g id="g1DispatchObject">
@@ -586,6 +670,9 @@ function createDispatchChapter() {
         <rect x="354" y="284" width="242" height="34" rx="10" class="svg-accent-stroke" />
         <text x="372" y="307" class="svg-ui-title" textLength="192" lengthAdjust="spacingAndGlyphs">NEW: PREPARE INGREDIENTS</text>
       </g>
+      <g id="g1DispatchCheckPosition" opacity="0"><rect x="354" y="284" width="242" height="34" rx="10" class="svg-metal" /><circle cx="373" cy="301" r="5" class="svg-status-led" /><text x="389" y="306" class="svg-ui-copy" textLength="182" lengthAdjust="spacingAndGlyphs">01 POSITION · TOOL MATCH</text></g>
+      <g id="g1DispatchCheckLoad" opacity="0"><rect x="354" y="284" width="242" height="34" rx="10" class="svg-metal" /><circle cx="373" cy="301" r="5" class="svg-status-led" /><text x="389" y="306" class="svg-ui-copy" textLength="182" lengthAdjust="spacingAndGlyphs">02 LOAD · HEALTH · PERMIT</text></g>
+      <g id="g1DispatchPacket" opacity="0"><circle cx="622" cy="284" r="7" class="svg-data-packet" /><circle cx="640" cy="282" r="5" class="svg-data-packet" /><circle cx="654" cy="280" r="3.5" class="svg-data-packet" /></g>
       <g id="g1DispatchChecks" opacity="0">
         <path d="M372 202h12l7 8 15-16M372 251h12l7 8 15-16" class="svg-detail" />
         <text x="371" y="307" class="svg-ui-copy" textLength="202" lengthAdjust="spacingAndGlyphs">CHECK POSITION · LOAD · SKILL</text>
@@ -612,26 +699,29 @@ function createDispatchChapter() {
       </g>
     `,
     animate(t) {
-      const online = easeOut(clamp(t / 0.14));
-      const taskQueued = easeOut(clamp((t - 0.16) / 0.14));
-      const checking = easeOut(clamp((t - 0.33) / 0.16));
-      const assignment = easeInOut(clamp((t - 0.53) / 0.16));
-      const syncing = easeOut(clamp((t - 0.7) / 0.14));
-      const collapse = easeInOut(clamp((t - 0.68) / 0.12));
-      const pick = easeInOut(clamp((t - 0.78) / 0.17));
+      const online = phase(t, .02, .12, easeOut);
+      const taskQueued = phase(t, .14, .25, easeOut);
+      const positionCheck = phase(t, .28, .39, easeOut);
+      const loadCheck = phase(t, .42, .53, easeOut);
+      const assignment = phase(t, .58, .69);
+      const syncing = phase(t, .7, .82, easeOut);
+      const pick = phase(t, .82, .96);
       opacity("g1DispatchDesktop", online);
       opacity("g1DispatchMobile", online);
-      transform("g1DispatchDesktopHand", 0, -3 * Math.sin(t * Math.PI * 10), 0, 309, 267, "translate(309 267)");
-      opacity("g1DispatchQueue", taskQueued * (1 - clamp((t - 0.31) / 0.06)));
-      opacity("g1DispatchChecks", checking * (1 - clamp((t - 0.49) / 0.06)));
-      opacity("g1DispatchAssignment", assignment * (1 - clamp((t - 0.67) / 0.06)));
-      opacity("g1DispatchSync", syncing * (1 - collapse));
-      opacity("g1DispatchStateStrip", clamp((t - 0.68) / 0.08));
-      const panelScale = 1 - 0.3 * collapse;
-      const panelOffsetX = 141 * collapse;
-      const panelOffsetY = 42 * collapse;
-      transform("g1DispatchPanel", 0, 0, 0, 0, 0, `translate(${panelOffsetX} ${panelOffsetY}) scale(${panelScale})`);
-      transform("g1DispatchMobileTool", 0, 13 * pick, 0, 794, 246, "translate(794 246)");
+      transform("g1DispatchDesktopHand", 0, -3 * oscillate(t, 1, 5), 0, 309, 267, "translate(309 267)");
+      opacity("g1DispatchDesktopKeys", online);
+      opacity("g1DispatchQueue", taskQueued * (1 - phase(t, .28, .34)));
+      opacity("g1DispatchCheckPosition", positionCheck * (1 - phase(t, .42, .48)));
+      opacity("g1DispatchCheckLoad", loadCheck * (1 - phase(t, .57, .63)));
+      opacity("g1DispatchChecks", 0);
+      opacity("g1DispatchSelectedNode", assignment);
+      opacity("g1DispatchAssignment", assignment * (1 - phase(t, .7, .76)));
+      opacity("g1DispatchPacket", assignment * (1 - phase(t, .72, .8)));
+      transform("g1DispatchPacket", 103 * assignment, -4 * assignment, 0, 622, 284);
+      opacity("g1DispatchSync", syncing);
+      opacity("g1DispatchStateStrip", phase(t, .76, .84));
+      opacity("g1DispatchPanel", 1);
+      transform("g1DispatchMobileTool", 0, 14 * pick, 0, 794, 246, "translate(794 246)");
       transform("g1DispatchObject", -27 * pick, -27 * pick, 0, 861, 270);
     }
   };
