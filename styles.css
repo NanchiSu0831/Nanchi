@@ -144,11 +144,17 @@ svg { max-width: 100%; }
 .scene-head h3,.challenge-head h3 { margin: 0; font-size: 1.45rem; }
 .scene-head p:not(.eyebrow) { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
 .scene-actions { display: flex; gap: 8px; flex: 0 0 auto; }
+.scene-actions .button.secondary { background: color-mix(in srgb, var(--panel-solid) 76%, transparent); }
+.scene-actions .button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .scene-canvas { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 21px; background: linear-gradient(160deg, color-mix(in srgb, var(--panel-solid) 88%, var(--accent-soft)), var(--bg-2)); }
 .scene-canvas svg { display: block; width: 100%; height: auto; min-height: 360px; }
 .grid-line { fill: none; stroke: var(--line); stroke-width: 1; }
 .scene-status { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--panel-solid) 86%, transparent); color: var(--muted); font-size: .76rem; backdrop-filter: blur(10px); }
 .scene-status span:first-child { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 12px var(--success); }
+.director-summary { position: absolute; inset: 50% auto auto 50%; width: min(82%, 440px); display: grid; gap: 4px; padding: 16px 18px; transform: translate(-50%, -50%); border: 1px solid color-mix(in srgb, var(--accent) 70%, var(--line)); border-radius: 16px; background: color-mix(in srgb, var(--panel-solid) 92%, transparent); box-shadow: var(--shadow); text-align: center; backdrop-filter: blur(12px); }
+.director-summary[hidden] { display: none; }
+.director-summary strong { color: var(--accent); font-size: .98rem; }
+.director-summary span { color: var(--muted); font-size: .82rem; }
 .timeline-bar { position: absolute; left: 14px; right: 14px; bottom: 14px; display: grid; grid-template-columns: 38px 1fr 48px; gap: 10px; align-items: center; padding: 11px 12px; border: 1px solid var(--line); border-radius: 15px; background: color-mix(in srgb, var(--panel-solid) 90%, transparent); backdrop-filter: blur(14px); }
 .timeline-play { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); cursor: pointer; }
 .timeline-bar input { width: 100%; accent-color: var(--accent); }

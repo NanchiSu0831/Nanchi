@@ -128,6 +128,7 @@
           <div class="scene-head">
             <div><p id="stageKicker" class="eyebrow"></p><h3 id="stageTitle"></h3><p id="stageGoal"></p></div>
             <div class="scene-actions">
+              <button id="autoDemoButton" class="button secondary small" type="button" aria-pressed="false" aria-label="自动演示第一代四个章节">▷ 自动演示</button>
               <button id="playButton" class="button primary small" type="button">▶ 播放</button>
               <button id="resetButton" class="icon-button" type="button" aria-label="重置动画">↺</button>
             </div>
@@ -149,6 +150,10 @@
               </g>
             </svg>
             <div class="scene-status"><span id="sceneStatusDot"></span><span id="sceneStatus">准备演示</span></div>
+            <div id="directorSummary" class="director-summary" role="status" aria-live="polite" hidden>
+              <strong>第一代完整能力已串联</strong>
+              <span>接口、工具、跨载体迁移与智能调度已完成演示。</span>
+            </div>
             <div class="timeline-bar">
               <button id="miniPlay" class="timeline-play" type="button" aria-label="播放或暂停">▶</button>
               <label class="sr-only" for="timeline">动画时间线</label>

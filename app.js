@@ -112,7 +112,18 @@ const sceneLibrary = {
     title: "统一智能接口",
     goal: "验证模块接近、磁力捕获、精密定位、机械锁止以及身份识别。",
     acceptance: "完成 1,000 次自动对接；断电不脱落；模块在 2 秒内完成身份识别与技能加载。",
+    duration: 12000,
     status: ["寻找接口", "磁力捕获", "机械锁止", "身份识别完成"],
+    beats: [
+      { at: 0, label: "场景建立与接口待命" },
+      { at: .1, label: "工具模块远距离接近" },
+      { at: .26, label: "磁力捕获与角度修正" },
+      { at: .44, label: "定位键进入与机械锁止" },
+      { at: .62, label: "安全状态确认" },
+      { at: .73, label: "预充电与电源上线" },
+      { at: .84, label: "数据、身份与技能识别" },
+      { at: .94, label: "腕部轻微自检完成" }
+    ],
     issues: [
       { icon: "🔒", category: "机械", title: "磁吸不能单独承载", why: "肩、腕和工具接口同时承受拉力、剪切、扭矩与冲击，单纯磁吸会产生剥离风险。", solution: "磁力只负责捕获与找正；使用锥面定位、旋转卡口或球锁完成承载，并设置双重锁止检测。", x: 610, y: 274, time: 70 },
       { icon: "⚡", category: "电气", title: "盲插触点要避免打火", why: "模块靠近时，电源触点可能先于地线接触，也可能因偏斜、污染和磨损导致阻抗上升。", solution: "使用分级触点、预充电、浮动端子、过流保护和接触健康监测。", x: 585, y: 232, time: 82 },
@@ -157,7 +168,18 @@ const sceneLibrary = {
     title: "整条机械臂跨载体迁移",
     goal: "让同一条手臂在桌面工作站与移动机器人之间复用，并自动恢复坐标与技能。",
     acceptance: "迁移后末端定位误差小于 2 mm；30 秒内恢复工作；错误载体或错误模块不能解锁。",
+    duration: 14000,
     status: ["桌面任务结束", "机械臂解锁", "跨载体迁移", "坐标与动力学重建"],
+    beats: [
+      { at: 0, label: "桌面任务完成" },
+      { at: .12, label: "机械臂进入安全折叠姿态" },
+      { at: .28, label: "肩部高扭矩锁止释放" },
+      { at: .42, label: "移动载体缓慢对位" },
+      { at: .58, label: "新载体捕获与机械锁止" },
+      { at: .72, label: "坐标、质量与惯量重建" },
+      { at: .88, label: "低功率标定动作" },
+      { at: .96, label: "跨载体迁移完成" }
+    ],
     issues: [
       { icon: "📐", category: "标定", title: "换载体后重建坐标系", why: "安装姿态、基准面与传感器外参都会变化，原来的路径不能直接复用。", solution: "使用高重复精度机械基准、视觉标定靶与自动外参校准，将迁移误差压缩到毫米级。", x: 680, y: 250, time: 78 },
       { icon: "⚖️", category: "动力学", title: "重新计算质量与惯量", why: "手臂安装到移动底盘后会改变整机重心、制动距离与倾覆边界。", solution: "模块上报质量、质心、惯量和最大运动包络，载体实时更新动力学模型与速度限制。", x: 705, y: 384, time: 88 },
@@ -211,7 +233,18 @@ const sceneLibrary = {
     title: "飞臂协同控制",
     goal: "先装配飞行平台，再接入轻量小臂，通过视觉伺服和柔顺控制完成低作用力抓取。",
     acceptance: "载荷变化下稳定悬停；抓取反力可控；失效时物体不会无保护坠落。",
+    duration: 13000,
     status: ["无人机框架展开", "轻量飞臂接入", "目标视觉锁定", "柔顺抓取完成"],
+    beats: [
+      { at: 0, label: "旋翼预检与转速建立" },
+      { at: .12, label: "起飞与微姿态修正" },
+      { at: .28, label: "接近目标并减速" },
+      { at: .48, label: "视觉伺服锁定目标" },
+      { at: .63, label: "轻量机械臂伸出与反作用补偿" },
+      { at: .78, label: "自保持夹爪抓取" },
+      { at: .88, label: "重心变化与飞控恢复稳定" },
+      { at: .96, label: "轻量抓取完成" }
+    ],
     issues: [
       { icon: "🔋", category: "载荷", title: "机械臂重量侵蚀续航", why: "飞行平台对质量、重心和气动阻力极其敏感，完整人形手臂通常不适合直接上天。", solution: "采用专用轻量小臂、低自由度机构、空心线束和明确的载荷预算；只复用接口协议与末端工具。", x: 382, y: 318, time: 42 },
       { icon: "↔️", category: "飞控", title: "抓取反力扰动姿态", why: "机械臂运动和接触目标都会产生反作用力、反作用扭矩与重心变化。", solution: "将飞控与机械臂力控联合优化，使用柔顺关节、扰动观测器和慢速接触策略。", x: 612, y: 288, time: 70 },
@@ -277,7 +310,17 @@ const sceneLibrary = {
     title: "全身模型与动态平衡",
     goal: "让头、双臂、手和腿脚进入统一身份、动力学模型与安全协调体系。",
     acceptance: "模块组合受认证约束；自动更新全身模型；任一接口或智能体异常时进入可预测安全状态。",
+    duration: 14000,
     status: ["模块接近", "接口锁止", "全身模型重建", "多智能体任务协同"],
+    beats: [
+      { at: 0, label: "躯干与承载接口待命" },
+      { at: .12, label: "头部、上肢与腿部模块接近" },
+      { at: .34, label: "接口锁止与身份确认" },
+      { at: .55, label: "全身质量、惯量与运动学重建" },
+      { at: .72, label: "支撑域与动态平衡校准" },
+      { at: .88, label: "多智能体网络同步" },
+      { at: .96, label: "全身模型稳定运行" }
+    ],
     issues: [
       { icon: "🧍", category: "平衡", title: "换肢体后重建全身平衡", why: "头、手臂、手和腿的变化都会改变质心、惯量、支撑区域与步态稳定性。", solution: "第一代仅允许静态换装；连接后自动重建质心、惯量和关节限制，再逐级开放动作能力。", x: 472, y: 420, time: 86 },
       { icon: "🧩", category: "标准", title: "同接口不代表任意乱插", why: "机械尺寸兼容，不等于电气、载荷、热管理和安全等级兼容。", solution: "建立接口等级、数字认证、组合白名单和自动拒绝机制。", x: 302, y: 244, time: 63 },
@@ -352,12 +395,22 @@ function createToolEcosystemChapter() {
   return {
     id: "gen1-tool-ecosystem",
     navLabel: "工具生态",
-    duration: 8600,
+    duration: 13000,
     kicker: "GENERATION 01 · CHAPTER 02 / TOOL ECOSYSTEM",
     title: "手与工具生态",
     goal: "让同一条机械臂完成夹爪搬运、回站换装、灵巧手自动连接，并进入键盘或控制面板操作。",
     acceptance: "夹爪、灵巧手和专用工具可被工具架定位与识别；换装后自动完成标定、载荷校验、技能加载和权限确认。",
     status: ["夹爪搬运物体", "返回换装站", "夹爪解锁停入工具架", "灵巧手自动连接", "自动标定与技能加载", "灵巧手开始输入"],
+    beats: [
+      { at: 0, label: "夹爪搬运物体" },
+      { at: .16, label: "机械臂返回工具换装站" },
+      { at: .35, label: "夹爪对位、解锁并停入工具架" },
+      { at: .5, label: "灵巧手接近、捕获与锁止" },
+      { at: .68, label: "TCP、重量与权限自动标定" },
+      { at: .8, label: "技能包加载完成" },
+      { at: .9, label: "灵巧手调整腕部并开始输入" },
+      { at: .97, label: "工具生态任务稳定运行" }
+    ],
     issues: [
       { icon: "📐", category: "标定", title: "工具中心点自动标定", why: "工具更换后末端坐标 TCP、接触方向和相机外参都会变化，旧轨迹不能直接复用。", solution: "模块身份证提供标称 TCP；通过定位销基准、视觉靶和受控探测完成自动校正。", x: 450, y: 126, time: 72 },
       { icon: "⚖️", category: "载荷", title: "工具重量与负载限制", why: "不同工具会改变手臂的质量、质心、可达范围和加速度上限。", solution: "连接时读取重量、惯量、最大力矩和姿态限制，并将其写入运动规划约束。", x: 524, y: 164, time: 68 },
@@ -458,12 +511,22 @@ function createDispatchChapter() {
   return {
     id: "gen1-intelligent-dispatch",
     navLabel: "智能调度",
-    duration: 10800,
+    duration: 14000,
     kicker: "GENERATION 01 · CHAPTER 04 / INTELLIGENT DISPATCH",
     title: "多模块与智能调度",
     goal: "让桌面机械臂与移动载体机械臂作为独立资源同时在线，并由系统统一分配任务与安全权限。",
     acceptance: "系统可显示每个模块的位置、工具、任务和健康状态；任务可在安全约束下重新分配。",
     status: ["双机械臂在线", "新任务进入队列", "检查位置、能力与负载", "任务分配完成", "技能与状态同步", "无人机节点：研发中 / Offline"],
+    beats: [
+      { at: 0, label: "桌面机械臂与移动机械臂同时在线" },
+      { at: .14, label: "新任务进入安全队列" },
+      { at: .28, label: "检查位置与工具能力" },
+      { at: .43, label: "检查载荷、健康状态与权限" },
+      { at: .58, label: "Arm-B / Tool-B 被选中" },
+      { at: .7, label: "任务数据包传输与确认" },
+      { at: .82, label: "技能与任务状态同步" },
+      { at: .94, label: "无人机节点保持研发中 / Offline" }
+    ],
     issues: [
       { icon: "🔀", category: "协同", title: "多智能体任务冲突", why: "桌面输入、移动取放和共享通道可能争用同一资源或产生互相干扰的动作。", solution: "系统层做任务级冲突检测，载体层保留实时运动仲裁和避碰权。", x: 470, y: 164, time: 61 },
       { icon: "📦", category: "资源", title: "模块资源调度", why: "空闲不代表可用；调度还要理解位置、工具、载荷、健康状态和任务时限。", solution: "为每个模块维护可用性、能力图谱和当前任务占用，再在约束下分配。", x: 470, y: 224, time: 48 },
@@ -574,7 +637,7 @@ function createDispatchChapter() {
   };
 }
 
-function createRoadmapChapter({ id, navLabel, kicker, title, goal, acceptance, carrier, capability, issues }) {
+function createRoadmapChapter({ id, navLabel, kicker, title, goal, acceptance, carrier, capability, issues, duration = 11000, beats }) {
   const prefix = id.replace(/[^a-z0-9]/gi, "");
   return {
     id,
@@ -583,7 +646,16 @@ function createRoadmapChapter({ id, navLabel, kicker, title, goal, acceptance, c
     title,
     goal,
     acceptance,
+    duration,
     status: ["接口预检", "模块匹配", "能力配置", "章节准备完成"],
+    beats: beats || [
+      { at: 0, label: "场景建立与接口预检" },
+      { at: .16, label: "模块接近与匹配" },
+      { at: .38, label: "定位、锁止与安全确认" },
+      { at: .58, label: "模型、限制与能力配置" },
+      { at: .8, label: "载体低风险自检" },
+      { at: .96, label: "章节稳定完成" }
+    ],
     issues,
     markup: `
       <line x1="50" y1="438" x2="890" y2="438" class="svg-floor" />
@@ -679,10 +751,17 @@ let progress = 0;
 let playing = false;
 let lastTimestamp = null;
 let animationFrame = null;
+let directorMode = false;
+let directorAdvanceAt = null;
+
+const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+let reducedMotion = Boolean(motionQuery && motionQuery.matches);
 
 function clamp(value) { return Math.max(0, Math.min(1, value)); }
 function easeOut(value) { return 1 - Math.pow(1 - value, 3); }
 function easeInOut(value) { return value < .5 ? 4 * value * value * value : 1 - Math.pow(-2 * value + 2, 3) / 2; }
+function phase(t, start, end, easing = easeInOut) { return easing(clamp((t - start) / (end - start))); }
+function oscillate(t, amplitude, cycles = 1) { return reducedMotion ? 0 : amplitude * Math.sin(t * Math.PI * 2 * cycles); }
 function opacity(id, value) { const node = $(id); if (node) node.setAttribute("opacity", String(clamp(value))); }
 function transform(id, x = 0, y = 0, r = 0, cx = 0, cy = 0, prefix = "") {
   const node = $(id);
@@ -693,6 +772,37 @@ function transform(id, x = 0, y = 0, r = 0, cx = 0, cy = 0, prefix = "") {
 
 function getActiveGeneration() { return generations[activeGeneration]; }
 function getActiveChapter() { return getActiveGeneration().chapters[activeChapter]; }
+
+function getActiveBeat(t) {
+  const chapter = getActiveChapter();
+  const beats = chapter.beats || chapter.status.map((label, index) => ({ at: index / chapter.status.length, label }));
+  let activeBeat = beats[0];
+  beats.forEach((beat) => { if (t >= beat.at) activeBeat = beat; });
+  return activeBeat;
+}
+
+function updatePlayControls() {
+  $("playButton").textContent = playing ? "❚❚ 暂停" : "▶ 播放";
+  $("miniPlay").textContent = playing ? "❚❚" : "▶";
+  $("autoDemoButton").setAttribute("aria-pressed", String(directorMode));
+  $("autoDemoButton").textContent = directorMode ? "■ 退出自动演示" : "▷ 自动演示";
+}
+
+function hideDirectorSummary() { $("directorSummary").hidden = true; }
+
+function showDirectorSummary() {
+  $("directorSummary").hidden = false;
+  $("sceneStatus").textContent = "第一代完整能力总结";
+  $("sceneStatusDot").style.background = "var(--success)";
+}
+
+function exitDirectorMode() {
+  if (!directorMode && directorAdvanceAt === null) return;
+  directorMode = false;
+  directorAdvanceAt = null;
+  hideDirectorSummary();
+  updatePlayControls();
+}
 
 function renderGenerationTabs() {
   const container = $("generationTabs");
@@ -709,6 +819,7 @@ function renderGenerationTabs() {
     button.tabIndex = selected ? 0 : -1;
     button.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><b>${generation.label}</b><small>${generation.title}</small>`;
     button.addEventListener("click", () => {
+      exitDirectorMode();
       if (activeGeneration === index) return;
       stopAnimation();
       activeGeneration = index;
@@ -737,6 +848,7 @@ function renderChapterTabs() {
     button.tabIndex = selected ? 0 : -1;
     button.innerHTML = `<span>${String(index + 1).padStart(2, "0")}</span><b>${chapter.navLabel}</b>`;
     button.addEventListener("click", () => {
+      exitDirectorMode();
       if (activeChapter === index) return;
       stopAnimation();
       activeChapter = index;
@@ -758,6 +870,7 @@ function renderChapter() {
   $("acceptanceText").textContent = chapter.acceptance;
   $("sceneSvgTitle").textContent = `${generation.title} · ${chapter.title}`;
   $("sceneContent").innerHTML = chapter.markup;
+  hideDirectorSummary();
   $("issueCount").textContent = `${chapter.issues.length} 个难点`;
 
   $("issueList").innerHTML = "";
@@ -800,15 +913,15 @@ function selectIssue(index, jump, showHotspot = jump) {
   }
 
   if (jump) {
+    exitDirectorMode();
     stopAnimation();
     setProgress(issue.time);
   }
 }
 
 function updateStatus(t) {
-  const chapter = getActiveChapter();
-  const index = Math.min(chapter.status.length - 1, Math.floor(t * chapter.status.length));
-  $("sceneStatus").textContent = chapter.status[index];
+  const beat = getActiveBeat(t);
+  $("sceneStatus").textContent = beat.label;
   $("sceneStatusDot").style.background = t >= .96 ? "var(--success)" : "var(--accent)";
 }
 
@@ -822,6 +935,26 @@ function setProgress(value) {
 }
 
 function frame(timestamp) {
+  if (directorAdvanceAt !== null) {
+    if (timestamp < directorAdvanceAt) {
+      animationFrame = requestAnimationFrame(frame);
+      return;
+    }
+    directorAdvanceAt = null;
+    if (activeGeneration === 0 && activeChapter < 3) {
+      activeChapter += 1;
+      renderApp();
+      playing = true;
+      lastTimestamp = null;
+      updatePlayControls();
+      animationFrame = requestAnimationFrame(frame);
+      return;
+    }
+    directorMode = false;
+    updatePlayControls();
+    showDirectorSummary();
+    return;
+  }
   if (!playing) return;
   if (lastTimestamp === null) lastTimestamp = timestamp;
   const delta = timestamp - lastTimestamp;
@@ -830,7 +963,13 @@ function frame(timestamp) {
   const next = progress + (delta / duration) * 100;
   if (next >= 100) {
     setProgress(100);
-    stopAnimation();
+    playing = false;
+    lastTimestamp = null;
+    updatePlayControls();
+    if (directorMode) {
+      directorAdvanceAt = timestamp + (reducedMotion ? 250 : 850);
+      animationFrame = requestAnimationFrame(frame);
+    }
     return;
   }
   setProgress(next);
@@ -841,20 +980,29 @@ function startAnimation() {
   if (progress >= 100) setProgress(0);
   playing = true;
   lastTimestamp = null;
-  $("playButton").textContent = "❚❚ 暂停";
-  $("miniPlay").textContent = "❚❚";
+  updatePlayControls();
   animationFrame = requestAnimationFrame(frame);
 }
 
 function stopAnimation() {
   playing = false;
   lastTimestamp = null;
-  $("playButton").textContent = "▶ 播放";
-  $("miniPlay").textContent = "▶";
   if (animationFrame) cancelAnimationFrame(animationFrame);
+  animationFrame = null;
+  updatePlayControls();
 }
 
 function toggleAnimation() { playing ? stopAnimation() : startAnimation(); }
+
+function startDirectorMode() {
+  exitDirectorMode();
+  stopAnimation();
+  directorMode = true;
+  activeGeneration = 0;
+  activeChapter = 0;
+  renderApp();
+  startAnimation();
+}
 
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -865,12 +1013,26 @@ const preferredLight = window.matchMedia && window.matchMedia("(prefers-color-sc
 setTheme(preferredLight ? "light" : "dark");
 
 $("themeToggle").addEventListener("click", () => {
+  exitDirectorMode();
   setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light");
 });
 
-$("playButton").addEventListener("click", toggleAnimation);
-$("miniPlay").addEventListener("click", toggleAnimation);
-$("resetButton").addEventListener("click", () => { stopAnimation(); setProgress(0); selectIssue(0, false, false); });
-$("timeline").addEventListener("input", (event) => { stopAnimation(); setProgress(event.target.value); });
+$("autoDemoButton").addEventListener("click", () => { directorMode ? exitDirectorMode() : startDirectorMode(); });
+$("playButton").addEventListener("click", () => { exitDirectorMode(); toggleAnimation(); });
+$("miniPlay").addEventListener("click", () => { exitDirectorMode(); toggleAnimation(); });
+$("resetButton").addEventListener("click", () => { exitDirectorMode(); stopAnimation(); setProgress(0); selectIssue(0, false, false); });
+$("timeline").addEventListener("input", (event) => { exitDirectorMode(); stopAnimation(); setProgress(event.target.value); });
+document.querySelectorAll(".top-nav a, .hero-actions a").forEach((link) => link.addEventListener("click", exitDirectorMode));
+
+if (motionQuery) {
+  motionQuery.addEventListener("change", (event) => {
+    reducedMotion = event.matches;
+    document.documentElement.dataset.reducedMotion = String(reducedMotion);
+    if (reducedMotion && directorMode) exitDirectorMode();
+    setProgress(progress);
+  });
+}
+document.documentElement.dataset.reducedMotion = String(reducedMotion);
 
 renderApp();
+updatePlayControls();
