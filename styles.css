@@ -220,6 +220,13 @@ svg { max-width: 100%; }
 .svg-ui-title { fill: var(--text); font-size: 13px; font-weight: 800; letter-spacing: .02em; }
 .svg-ui-copy { fill: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .015em; }
 .svg-ui-micro { fill: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .02em; }
+.svg-sensor-window { fill: var(--bg); stroke: var(--accent); stroke-width: 2.5; }
+.svg-gear-ring { fill: none; stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 3 4; }
+.svg-axis-ring { fill: none; stroke: var(--accent); stroke-width: 2.5; opacity: .82; }
+.svg-lock-tab { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+.svg-cable-guide { fill: none; stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
+.svg-future-carrier { fill: none; stroke: var(--muted); stroke-width: 3; stroke-dasharray: 7 8; opacity: .36; }
+.svg-future-text { fill: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .11em; opacity: .62; }
 .svg-floor { stroke: var(--line-strong); stroke-width: 3; }
 .svg-dashed { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-dasharray: 8 9; }
 .svg-danger { fill: none; stroke: var(--danger); stroke-width: 4; stroke-dasharray: 7 7; }

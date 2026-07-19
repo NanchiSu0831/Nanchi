@@ -1,5 +1,111 @@
 const $ = (id) => document.getElementById(id);
 
+const connectorData = {
+  "phase1-wrist-tool": { title: "腕部工具快换接口", layers: ["磁性捕获", "锥面定位", "双机械锁", "预充电", "实时控制", "高速数据", "独立安全线"] },
+  "desktop-arm-shoulder": { title: "桌面站肩部承载接口", layers: ["定位基准", "承载锁止", "动力与数据", "安全状态"] },
+  "mobile-arm-shoulder": { title: "移动载体肩部承载接口", layers: ["定位基准", "承载锁止", "质量惯量上报", "安全状态"] },
+  "aerial-light-tool": { title: "轻量飞行工具接口", layers: ["轻量定位", "自保持锁止", "功耗预算", "飞控安全线"] }
+};
+
+function renderMechanicalJoint({ x, y, radius = 26, type = "elbow", id = "", connectorId = "" }) {
+  const identity = id ? ` id="${id}"` : "";
+  const connector = connectorId ? ` class="connector-hotspot" data-connector-id="${connectorId}"` : "";
+  const bolts = `
+    <circle cx="${-radius * .54}" cy="${-radius * .54}" r="3" class="svg-bolt" />
+    <circle cx="${radius * .54}" cy="${-radius * .54}" r="3" class="svg-bolt" />
+    <circle cx="${-radius * .54}" cy="${radius * .54}" r="3" class="svg-bolt" />
+    <circle cx="${radius * .54}" cy="${radius * .54}" r="3" class="svg-bolt" />`;
+
+  if (type === "shoulder") {
+    return `
+      <g${identity}${connector} transform="translate(${x} ${y})">
+        <circle r="${radius + 9}" class="svg-gear-ring" />
+        <ellipse rx="${radius + 6}" ry="${radius * .56}" transform="rotate(-32)" class="svg-axis-ring" />
+        <ellipse rx="${radius * .56}" ry="${radius + 6}" transform="rotate(32)" class="svg-axis-ring" />
+        <circle r="${radius}" class="svg-joint" /><circle r="${radius * .62}" class="svg-joint-inner" />
+        <circle r="${radius * .22}" class="svg-accent" />
+        <rect x="${radius * .4}" y="${-radius * .54}" width="${radius * .88}" height="${radius * 1.08}" rx="${radius * .22}" class="svg-metal-soft" />
+        <circle cx="${radius * .84}" cy="0" r="${radius * .31}" class="svg-axis-ring" />
+        <rect x="${radius * .87}" y="${-radius * .87}" width="${radius * .23}" height="${radius * .31}" rx="3" class="svg-lock-tab" />
+        ${bolts}
+      </g>`;
+  }
+
+  if (type === "wrist") {
+    return `
+      <g${identity}${connector} transform="translate(${x} ${y})">
+        <circle r="${radius + 6}" class="svg-gear-ring" /><circle r="${radius}" class="svg-accent-stroke" />
+        <circle r="${radius * .63}" class="svg-axis-ring" /><circle r="${radius * .31}" class="svg-joint-inner" />
+        <rect x="${-radius * .16}" y="${-radius * .94}" width="${radius * .32}" height="${radius * .34}" rx="2" class="svg-lock-tab" />
+        <rect x="${radius * .58}" y="${-radius * .16}" width="${radius * .34}" height="${radius * .32}" rx="2" class="svg-lock-tab" />
+        <circle cx="${radius * .38}" cy="${-radius * .37}" r="${Math.max(2, radius * .1)}" class="svg-accent" />
+        <circle cx="${radius * .5}" cy="0" r="${Math.max(2, radius * .1)}" class="svg-accent" />
+        <circle cx="${radius * .38}" cy="${radius * .37}" r="${Math.max(2, radius * .1)}" class="svg-accent" />
+      </g>`;
+  }
+
+  return `
+    <g${identity}${connector} transform="translate(${x} ${y})">
+      <circle r="${radius + 5}" class="svg-gear-ring" /><circle r="${radius}" class="svg-joint" />
+      <circle r="${radius * .62}" class="svg-joint-inner" /><circle r="${radius * .25}" class="svg-axis-ring" />
+      <rect x="${radius * .38}" y="${-radius * .46}" width="${radius * .75}" height="${radius * .92}" rx="${radius * .2}" class="svg-metal-soft" />
+      <circle cx="${radius * .76}" cy="0" r="${radius * .25}" class="svg-axis-ring" />
+      <path d="M${-radius * .78} ${radius * .45}C${-radius * .18} ${radius * .88} ${radius * .24} ${radius * .86} ${radius * .58} ${radius * .51}" class="svg-cable-guide" />
+      ${bolts}
+    </g>`;
+}
+
+function renderRobotHead({ id, x, y, scale = 1, connectorId = "" }) {
+  const connector = connectorId ? ` class="connector-hotspot" data-connector-id="${connectorId}"` : "";
+  return `
+    <g id="${id}" transform="translate(${x} ${y}) scale(${scale})">
+      <rect x="0" y="0" width="108" height="78" rx="28" class="svg-metal" />
+      <rect x="18" y="24" width="72" height="21" rx="10" class="svg-sensor-window" />
+      <circle cx="31" cy="34" r="7" class="svg-accent" /><circle cx="77" cy="34" r="7" class="svg-accent" />
+      <rect x="47" y="28" width="14" height="12" rx="3" class="svg-metal-soft" />
+      <circle cx="31" cy="57" r="2.2" class="svg-bolt" /><circle cx="42" cy="57" r="2.2" class="svg-bolt" /><circle cx="53" cy="57" r="2.2" class="svg-bolt" /><circle cx="64" cy="57" r="2.2" class="svg-bolt" /><circle cx="75" cy="57" r="2.2" class="svg-bolt" />
+      <path d="M31 67h46M35 72h38" class="svg-detail" opacity=".38" />
+      <g${connector}>
+        <ellipse cx="54" cy="86" rx="27" ry="10" class="svg-axis-ring" /><circle cx="54" cy="88" r="17" class="svg-joint" />
+        <circle cx="54" cy="88" r="8" class="svg-joint-inner" /><circle cx="54" cy="101" r="18" class="svg-accent-stroke" />
+        <rect x="50" y="82" width="8" height="7" rx="2" class="svg-lock-tab" />
+      </g>
+    </g>`;
+}
+
+function renderDexterousHand({ id = "", x, y, scale = 1, direction = 1, connectorId = "" }) {
+  const identity = id ? ` id="${id}"` : "";
+  const connector = connectorId ? ` class="connector-hotspot" data-connector-id="${connectorId}"` : "";
+  return `
+    <g${identity} transform="translate(${x} ${y}) scale(${direction * scale} ${scale})">
+      <g${connector}>
+        <circle cx="0" cy="0" r="19" class="svg-accent-stroke" /><circle cx="0" cy="0" r="11" class="svg-joint-inner" />
+        <rect x="-3" y="-18" width="7" height="8" rx="2" class="svg-lock-tab" />
+      </g>
+      <rect x="15" y="-29" width="50" height="58" rx="18" class="svg-metal" />
+      <path d="M25-15h24M25-5h26M25 5h20" class="svg-detail" opacity=".36" />
+      <circle cx="29" cy="24" r="8" class="svg-joint" /><path d="M31 27l18 16 11 10" class="svg-detail" stroke-width="6" />
+      <circle cx="49" cy="43" r="5" class="svg-joint" /><circle cx="60" cy="53" r="4.5" class="svg-accent" />
+      <path d="M57-20l24-13 18 8M61-8l28-7 19 6M62 5l28 4 18 8M57 18l22 13 14 14" class="svg-detail" stroke-width="7" />
+      <circle cx="57" cy="-20" r="5" class="svg-joint" /><circle cx="81" cy="-33" r="4" class="svg-joint" /><circle cx="99" cy="-25" r="4" class="svg-accent" />
+      <circle cx="61" cy="-8" r="5" class="svg-joint" /><circle cx="89" cy="-15" r="4" class="svg-joint" /><circle cx="108" cy="-9" r="4" class="svg-accent" />
+      <circle cx="62" cy="5" r="5" class="svg-joint" /><circle cx="90" cy="9" r="4" class="svg-joint" /><circle cx="108" cy="17" r="4" class="svg-accent" />
+      <circle cx="57" cy="18" r="5" class="svg-joint" /><circle cx="79" cy="31" r="4" class="svg-joint" /><circle cx="93" cy="45" r="4" class="svg-accent" />
+    </g>`;
+}
+
+function renderFutureAerialCarrier({ id, x, y, scale = 1, label = "FUTURE AERIAL CARRIER" }) {
+  return `
+    <g id="${id}" transform="translate(${x} ${y}) scale(${scale})">
+      <rect x="48" y="28" width="94" height="36" rx="15" class="svg-future-carrier" />
+      <path d="M62 31L24 8M128 31l38-23M62 60L24 82M128 60l38 22" class="svg-future-carrier" />
+      <ellipse cx="18" cy="5" rx="25" ry="6" class="svg-future-carrier" /><ellipse cx="172" cy="5" rx="25" ry="6" class="svg-future-carrier" />
+      <ellipse cx="18" cy="85" rx="25" ry="6" class="svg-future-carrier" /><ellipse cx="172" cy="85" rx="25" ry="6" class="svg-future-carrier" />
+      <circle cx="95" cy="72" r="13" class="svg-future-carrier" /><path d="M89 72h12M95 66v12" class="svg-future-carrier" />
+      <text x="2" y="111" class="svg-future-text">${label}</text>
+    </g>`;
+}
+
 const sceneLibrary = {
   smartInterface: {
     kicker: "GENERATION 01 · CHAPTER 01 / SMART INTERFACE",
@@ -15,33 +121,24 @@ const sceneLibrary = {
     markup: `
       <line x1="54" y1="434" x2="886" y2="434" class="svg-floor" />
       <text x="58" y="72" class="svg-muted-text">ROBOT BODY / WRIST TOOL CHANGER</text>
+      ${renderFutureAerialCarrier({ id: "p1FutureAerial", x: 724, y: 78, scale: .78 })}
       <g id="p1Body">
         <rect x="122" y="188" width="210" height="226" rx="48" class="svg-metal" />
         <path d="M148 239h158M228 204v178" class="svg-detail" opacity=".35" />
-        <rect x="174" y="108" width="105" height="78" rx="27" class="svg-metal" />
-        <path d="M191 144h71" class="svg-detail" />
-        <circle cx="198" cy="139" r="7" class="svg-accent" /><circle cx="256" cy="139" r="7" class="svg-accent" />
-        <g transform="translate(323 228)">
-          <circle cx="0" cy="0" r="34" class="svg-joint" /><circle cx="0" cy="0" r="21" class="svg-joint-inner" />
-          <circle cx="-20" cy="-18" r="3" class="svg-bolt"/><circle cx="20" cy="-18" r="3" class="svg-bolt"/><circle cx="-20" cy="18" r="3" class="svg-bolt"/><circle cx="20" cy="18" r="3" class="svg-bolt"/>
-        </g>
+        ${renderRobotHead({ id: "p1Head", x: 174, y: 94, scale: .9, connectorId: "phase1-head-neck" })}
+        ${renderMechanicalJoint({ x: 323, y: 228, radius: 36, type: "shoulder", connectorId: "phase1-shoulder" })}
         <g id="p1Arm">
           <rect x="340" y="208" width="136" height="42" rx="19" class="svg-metal" />
           <path d="M361 219h92M361 239h73" class="svg-detail" opacity=".42" />
-          <g transform="translate(481 229)"><circle r="29" class="svg-joint"/><circle r="16" class="svg-joint-inner"/><circle cx="0" cy="0" r="6" class="svg-accent"/></g>
+          <path d="M351 248C398 268 439 267 472 246" class="svg-cable-guide" />
+          ${renderMechanicalJoint({ x: 481, y: 229, radius: 28, type: "elbow", connectorId: "phase1-elbow" })}
           <rect x="506" y="211" width="110" height="36" rx="17" class="svg-metal" />
           <path d="M522 223h76" class="svg-detail" opacity=".42" />
-          <g transform="translate(620 229)"><circle r="27" class="svg-accent-stroke"/><circle r="14" class="svg-joint-inner"/></g>
+          ${renderMechanicalJoint({ x: 620, y: 229, radius: 23, type: "wrist", connectorId: "phase1-wrist-tool" })}
         </g>
       </g>
       <g id="p1Tool" transform="translate(0 0)">
-        <g transform="translate(756 230)">
-          <circle cx="-82" cy="0" r="27" class="svg-accent-stroke" /><circle cx="-82" cy="0" r="14" class="svg-joint-inner" />
-          <rect x="-56" y="-34" width="72" height="68" rx="22" class="svg-metal" />
-          <circle cx="0" cy="-17" r="6" class="svg-joint"/><circle cx="0" cy="17" r="6" class="svg-joint"/>
-          <path d="M10-24l54-24M15-10l62-7M15 5l62 12M10 20l50 33" class="svg-detail" stroke-width="10" />
-          <circle cx="39" cy="-37" r="6" class="svg-joint"/><circle cx="50" cy="-15" r="6" class="svg-joint"/><circle cx="50" cy="12" r="6" class="svg-joint"/><circle cx="35" cy="37" r="6" class="svg-joint"/>
-        </g>
+        ${renderDexterousHand({ id: "p1DexterousHand", x: 674, y: 230, scale: .72, connectorId: "phase1-wrist-tool" })}
       </g>
       <g id="p1Signal" opacity="0">
         <path d="M650 182C686 139 737 139 776 180" class="svg-cable" />
@@ -50,7 +147,7 @@ const sceneLibrary = {
       <g id="p1Lock" opacity="0"><path d="M596 189l22-20 22 20" class="svg-detail"/><path d="M602 189v18h34v-18" class="svg-detail"/></g>
     `,
     animate(t) {
-      transform("p1Tool", -118 * easeOut(Math.min(t / 0.72, 1)), 0, -7 * (1 - t), 674, 230);
+      transform("p1Tool", -54 * easeOut(Math.min(t / 0.72, 1)), 0, -7 * (1 - t), 674, 230);
       opacity("p1Signal", clamp((t - 0.73) / 0.16));
       opacity("p1Lock", clamp((t - 0.61) / 0.12));
     }
@@ -69,28 +166,30 @@ const sceneLibrary = {
     markup: `
       <line x1="48" y1="438" x2="892" y2="438" class="svg-floor" />
       <text x="58" y="70" class="svg-muted-text">DESKTOP BASE → MOBILE ROBOT BASE</text>
+      ${renderFutureAerialCarrier({ id: "p2FutureAerial", x: 730, y: 116, scale: .7, label: "FUTURE CARRIER" })}
       <g id="p2Desk">
         <rect x="64" y="360" width="260" height="72" rx="20" class="svg-metal" />
         <rect x="106" y="300" width="174" height="60" rx="18" class="svg-metal-soft" />
         <text x="149" y="337" class="svg-muted-text">DESKTOP</text>
-        <circle cx="194" cy="292" r="32" class="svg-accent-stroke"/><circle cx="194" cy="292" r="18" class="svg-joint-inner"/>
+        ${renderMechanicalJoint({ x: 194, y: 292, radius: 32, type: "shoulder", connectorId: "desktop-arm-shoulder" })}
       </g>
       <g id="p2Arm">
-        <g transform="translate(194 292)"><circle r="31" class="svg-joint"/><circle r="18" class="svg-joint-inner"/><circle r="6" class="svg-accent"/></g>
+        ${renderMechanicalJoint({ x: 194, y: 292, radius: 34, type: "shoulder", connectorId: "desktop-arm-shoulder" })}
         <rect x="209" y="218" width="128" height="36" rx="17" transform="rotate(-28 209 218)" class="svg-metal" />
-        <g transform="translate(328 220)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
+        <path d="M209 280C246 263 286 239 318 225" class="svg-cable-guide" />
+        ${renderMechanicalJoint({ x: 328, y: 220, radius: 26, type: "elbow", connectorId: "phase1-elbow" })}
         <rect x="340" y="211" width="112" height="32" rx="15" transform="rotate(20 340 211)" class="svg-metal" />
-        <g transform="translate(451 253)"><circle r="24" class="svg-joint"/><circle r="12" class="svg-joint-inner"/></g>
+        ${renderMechanicalJoint({ x: 451, y: 253, radius: 23, type: "elbow" })}
         <rect x="469" y="241" width="80" height="28" rx="13" transform="rotate(-18 469 241)" class="svg-metal" />
-        <g transform="translate(548 226)"><circle r="19" class="svg-accent-stroke"/><circle r="9" class="svg-joint-inner"/></g>
-        <g transform="translate(570 219)"><rect width="44" height="40" rx="13" class="svg-metal"/><path d="M36 7l32-11M39 17l36 3M38 27l34 17" class="svg-detail" stroke-width="8"/></g>
+        ${renderMechanicalJoint({ x: 548, y: 226, radius: 18, type: "wrist", connectorId: "phase1-wrist-tool" })}
+        ${renderDexterousHand({ id: "p2Hand", x: 570, y: 219, scale: .45, connectorId: "phase1-wrist-tool" })}
       </g>
       <g id="p2Mobile">
         <rect x="674" y="340" width="192" height="90" rx="27" class="svg-metal" />
         <circle cx="714" cy="432" r="22" class="svg-metal-soft"/><circle cx="824" cy="432" r="22" class="svg-metal-soft"/>
         <rect x="716" y="235" width="108" height="107" rx="30" class="svg-metal" />
         <path d="M736 273h68M770 247v79" class="svg-detail" opacity=".35" />
-        <circle cx="705" cy="278" r="29" class="svg-accent-stroke"/><circle cx="705" cy="278" r="16" class="svg-joint-inner"/>
+        ${renderMechanicalJoint({ x: 705, y: 278, radius: 30, type: "shoulder", connectorId: "mobile-arm-shoulder" })}
       </g>
       <g id="p2Data" opacity="0">
         <path d="M588 116h246" class="svg-cable"/><text x="603" y="97" class="svg-label">LOAD MASS · INERTIA · SKILLS · LIMITS</text>
@@ -135,18 +234,20 @@ const sceneLibrary = {
         <ellipse cx="518" cy="108" rx="77" ry="12" class="svg-rotor" />
         <ellipse cx="160" cy="309" rx="77" ry="12" class="svg-rotor" />
         <ellipse cx="518" cy="309" rx="77" ry="12" class="svg-rotor" />
-        <path d="M292 199h90M337 181v44" class="svg-detail" opacity=".38" />
-        <circle cx="337" cy="244" r="29" class="svg-accent-stroke"/><circle cx="337" cy="244" r="16" class="svg-joint-inner"/>
+        <rect x="291" y="187" width="92" height="19" rx="9" class="svg-sensor-window" />
+        <circle cx="311" cy="196" r="5" class="svg-accent" /><rect x="330" y="190" width="15" height="12" rx="3" class="svg-metal-soft" /><circle cx="363" cy="196" r="5" class="svg-accent" />
+        <path d="M292 217h90M337 181v44" class="svg-detail" opacity=".38" />
+        ${renderMechanicalJoint({ x: 337, y: 244, radius: 25, type: "wrist", connectorId: "aerial-light-tool" })}
       </g>
       <g id="p3Arm" opacity="0">
-        <g transform="translate(337 244)"><circle r="28" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
+        ${renderMechanicalJoint({ x: 337, y: 244, radius: 24, type: "wrist", connectorId: "aerial-light-tool" })}
         <rect x="354" y="256" width="124" height="32" rx="15" transform="rotate(23 354 256)" class="svg-metal" />
-        <g transform="translate(473 305)"><circle r="24" class="svg-joint"/><circle r="12" class="svg-joint-inner"/></g>
+        ${renderMechanicalJoint({ x: 473, y: 305, radius: 22, type: "elbow" })}
         <rect x="492" y="290" width="107" height="30" rx="14" transform="rotate(-10 492 290)" class="svg-metal" />
-        <g transform="translate(601 286)"><circle r="21" class="svg-joint"/><circle r="10" class="svg-joint-inner"/></g>
+        ${renderMechanicalJoint({ x: 601, y: 286, radius: 19, type: "elbow" })}
         <rect x="620" y="271" width="82" height="28" rx="13" transform="rotate(-17 620 271)" class="svg-metal" />
         <g id="p3Gripper" transform="translate(705 248)">
-          <circle cx="0" cy="19" r="17" class="svg-accent-stroke" />
+          <circle cx="0" cy="19" r="17" class="svg-accent-stroke" /><circle cx="0" cy="19" r="9" class="svg-joint-inner" />
           <path d="M14 11l43-20M15 20l48 3M13 29l39 24" class="svg-detail" stroke-width="7" />
           <circle cx="36" cy="0" r="5" class="svg-joint"/><circle cx="42" cy="22" r="5" class="svg-joint"/><circle cx="31" cy="43" r="5" class="svg-joint"/>
         </g>
@@ -193,26 +294,24 @@ const sceneLibrary = {
         <circle cx="370" cy="242" r="31" class="svg-accent-stroke"/><circle cx="570" cy="242" r="31" class="svg-accent-stroke"/>
         <circle cx="415" cy="398" r="28" class="svg-accent-stroke"/><circle cx="525" cy="398" r="28" class="svg-accent-stroke"/>
       </g>
-      <g id="p4Head">
-        <rect x="416" y="83" width="108" height="78" rx="28" class="svg-metal" />
-        <path d="M436 122h68" class="svg-detail" /><circle cx="441" cy="116" r="7" class="svg-accent"/><circle cx="499" cy="116" r="7" class="svg-accent"/>
-        <circle cx="470" cy="166" r="19" class="svg-accent-stroke" />
-      </g>
+      ${renderRobotHead({ id: "p4Head", x: 416, y: 72, connectorId: "humanoid-head-neck" })}
       <g id="p4LeftArm">
-        <g transform="translate(335 242)"><circle r="30" class="svg-joint"/><circle r="17" class="svg-joint-inner"/></g>
+        ${renderMechanicalJoint({ x: 335, y: 242, radius: 30, type: "shoulder", connectorId: "humanoid-left-shoulder" })}
         <rect x="215" y="224" width="113" height="36" rx="17" class="svg-metal" />
-        <g transform="translate(205 242)"><circle r="25" class="svg-joint"/><circle r="13" class="svg-joint-inner"/></g>
+        <path d="M319 256C281 269 244 269 215 253" class="svg-cable-guide" />
+        ${renderMechanicalJoint({ x: 205, y: 242, radius: 24, type: "elbow" })}
         <rect x="106" y="226" width="88" height="32" rx="15" class="svg-metal" />
-        <g transform="translate(94 242)"><circle r="20" class="svg-accent-stroke" /></g>
-        <g transform="translate(35 212)"><rect width="54" height="60" rx="18" class="svg-metal"/><path d="M8 10l-25-22M12 24l-31-2M12 39l-29 19M8 51l-18 29" class="svg-detail" stroke-width="8"/></g>
+        ${renderMechanicalJoint({ x: 94, y: 242, radius: 18, type: "wrist", connectorId: "humanoid-left-wrist" })}
+        ${renderDexterousHand({ id: "p4LeftHand", x: 94, y: 242, scale: .5, direction: -1, connectorId: "humanoid-left-wrist" })}
       </g>
       <g id="p4RightArm">
-        <g transform="translate(605 242)"><circle r="30" class="svg-joint"/><circle r="17" class="svg-joint-inner"/></g>
+        ${renderMechanicalJoint({ x: 605, y: 242, radius: 30, type: "shoulder", connectorId: "humanoid-right-shoulder" })}
         <rect x="612" y="224" width="113" height="36" rx="17" class="svg-metal" />
-        <g transform="translate(735 242)"><circle r="25" class="svg-joint"/><circle r="13" class="svg-joint-inner"/></g>
+        <path d="M621 256C659 269 696 269 725 253" class="svg-cable-guide" />
+        ${renderMechanicalJoint({ x: 735, y: 242, radius: 24, type: "elbow" })}
         <rect x="746" y="226" width="88" height="32" rx="15" class="svg-metal" />
-        <g transform="translate(846 242)"><circle r="20" class="svg-accent-stroke" /></g>
-        <g transform="translate(852 212)"><rect width="54" height="60" rx="18" class="svg-metal"/><path d="M46 10l25-22M42 24l31-2M42 39l29 19M46 51l18 29" class="svg-detail" stroke-width="8"/></g>
+        ${renderMechanicalJoint({ x: 846, y: 242, radius: 18, type: "wrist", connectorId: "humanoid-right-wrist" })}
+        ${renderDexterousHand({ id: "p4RightHand", x: 846, y: 242, scale: .5, connectorId: "humanoid-right-wrist" })}
       </g>
       <g id="p4LeftLeg">
         <g transform="translate(415 424)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
@@ -237,7 +336,7 @@ const sceneLibrary = {
     `,
     animate(t) {
       const a = easeOut(clamp(t / 0.72));
-      transform("p4Head", 0, -110 * (1 - a), 0, 0, 0);
+      transform("p4Head", 0, -110 * (1 - a), 0, 0, 0, "translate(416 72)");
       transform("p4LeftArm", -190 * (1 - a), 0, 0, 335, 242);
       transform("p4RightArm", 190 * (1 - a), 0, 0, 605, 242);
       transform("p4LeftLeg", -80 * (1 - a), 100 * (1 - a), 0, 415, 424);
@@ -289,11 +388,12 @@ function createToolEcosystemChapter() {
       </g>
       <g id="g1EcoArm">
         <rect x="138" y="306" width="105" height="46" rx="18" class="svg-metal" />
-        <circle cx="243" cy="312" r="30" class="svg-joint" /><circle cx="243" cy="312" r="16" class="svg-joint-inner" />
+        ${renderMechanicalJoint({ x: 243, y: 312, radius: 30, type: "shoulder", connectorId: "desktop-arm-shoulder" })}
         <rect x="255" y="244" width="135" height="37" rx="17" transform="rotate(-28 255 244)" class="svg-metal" />
-        <g transform="translate(379 236)"><circle r="26" class="svg-joint" /><circle r="13" class="svg-joint-inner" /></g>
+        <path d="M252 298C299 279 340 253 368 242" class="svg-cable-guide" />
+        ${renderMechanicalJoint({ x: 379, y: 236, radius: 25, type: "elbow" })}
         <rect x="392" y="228" width="103" height="32" rx="15" transform="rotate(18 392 228)" class="svg-metal" />
-        <g transform="translate(493 260)"><circle r="22" class="svg-accent-stroke" /><circle r="10" class="svg-joint-inner" /></g>
+        ${renderMechanicalJoint({ x: 493, y: 260, radius: 20, type: "wrist", connectorId: "phase1-wrist-tool" })}
         <path d="M250 291C301 266 365 256 474 256" class="svg-cable" />
       </g>
       <g id="g1EcoGripper">
@@ -310,7 +410,7 @@ function createToolEcosystemChapter() {
         <text x="704" y="404" class="svg-ui-micro" textLength="146" lengthAdjust="spacingAndGlyphs">TOOL CHANGE STATION</text>
         <text x="787" y="178" class="svg-ui-micro">HAND</text>
         <text x="787" y="271" class="svg-ui-micro">GRIPPER</text>
-        <text x="777" y="364" class="svg-ui-micro">SPECIAL</text>
+        <text x="775" y="364" class="svg-ui-micro" textLength="66" lengthAdjust="spacingAndGlyphs">AERIAL TOOL</text>
       </g>
       <g id="g1EcoRackHand">
         <circle cx="733" cy="170" r="17" class="svg-accent-stroke" />
@@ -323,14 +423,10 @@ function createToolEcosystemChapter() {
       </g>
       <g id="g1EcoSpecialTool">
         <circle cx="733" cy="356" r="17" class="svg-accent-stroke" />
-        <path d="M749 348h33M766 348v18M755 366l22 12" class="svg-detail" stroke-width="5" />
+        <rect x="748" y="343" width="26" height="20" rx="7" class="svg-metal" /><circle cx="763" cy="353" r="5" class="svg-sensor-window" />
+        <path d="M774 348h10M774 358h10M755 366l22 12" class="svg-detail" stroke-width="4" />
       </g>
-      <g id="g1EcoHand">
-        <circle cx="733" cy="170" r="20" class="svg-accent-stroke" />
-        <rect x="751" y="139" width="42" height="61" rx="14" class="svg-metal" />
-        <path d="M786 148l35-15M790 160l39-3M790 173l38 8M785 185l31 21" class="svg-detail" stroke-width="6" />
-        <circle cx="802" cy="145" r="4" class="svg-joint" /><circle cx="808" cy="162" r="4" class="svg-joint" /><circle cx="808" cy="181" r="4" class="svg-joint" />
-      </g>
+      ${renderDexterousHand({ id: "g1EcoHand", x: 733, y: 170, scale: .48, connectorId: "phase1-wrist-tool" })}
       <g id="g1EcoCalibration" opacity="0">
         <rect x="334" y="92" width="302" height="112" rx="18" class="svg-metal-soft" />
         <text x="357" y="123" class="svg-ui-title" textLength="156" lengthAdjust="spacingAndGlyphs">AUTO CALIBRATION</text>
@@ -350,7 +446,8 @@ function createToolEcosystemChapter() {
       opacity("g1EcoGripper", 1 - dockGripper);
       opacity("g1EcoRackGripper", dockGripper);
       opacity("g1EcoRackHand", 1 - connectHand);
-      transform("g1EcoHand", -70 * connectHand - 175 * operate, 102 * connectHand + 106 * operate, 0, 733, 170);
+      const handScale = .48;
+      transform("g1EcoHand", (-70 * connectHand - 175 * operate) / handScale, (102 * connectHand + 106 * operate) / handScale, 0, 0, 0, "translate(733 170) scale(.48)");
       opacity("g1EcoCalibration", clamp((t - 0.64) / 0.12));
       transform("g1EcoObject", 0, -20 * clamp(t / 0.16), 0, 494, 334);
     }
@@ -447,7 +544,7 @@ function createDispatchChapter() {
         <rect x="706" y="79" width="158" height="68" rx="16" class="svg-metal-soft" />
         <path d="M737 111l-19-11M772 111l20-11M737 123l-19 11M772 123l20 11" class="svg-detail" stroke-width="4" opacity=".5" />
         <rect x="739" y="105" width="31" height="23" rx="8" class="svg-metal" opacity=".6" />
-        <text x="795" y="108" class="svg-ui-micro">AERIAL</text>
+        <text x="795" y="108" class="svg-ui-micro">AERIAL NODE</text>
         <text x="795" y="128" class="svg-ui-micro">R&D / OFFLINE</text>
       </g>
     `,
