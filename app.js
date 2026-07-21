@@ -1195,6 +1195,7 @@ let lastTimestamp = null;
 let animationFrame = null;
 let directorMode = false;
 let directorAdvanceAt = null;
+let presentationMode = false;
 let depthNodes = [];
 
 const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
@@ -1286,6 +1287,9 @@ function updatePlayControls() {
   $("miniPlay").textContent = playing ? "❚❚" : "▶";
   $("autoDemoButton").setAttribute("aria-pressed", String(directorMode));
   $("autoDemoButton").textContent = directorMode ? "■ 退出自动演示" : "▷ 自动演示";
+  $("presentationButton").setAttribute("aria-pressed", String(presentationMode));
+  $("presentationButton").textContent = presentationMode ? "× 退出输出" : "▣ 演示输出";
+  $("presentationButton").setAttribute("aria-label", presentationMode ? "退出演示输出模式" : "进入演示输出模式");
 }
 
 function hideDirectorSummary() { $("directorSummary").hidden = true; }
@@ -1302,6 +1306,19 @@ function exitDirectorMode() {
   directorAdvanceAt = null;
   hideDirectorSummary();
   updatePlayControls();
+}
+
+function setPresentationMode(enabled) {
+  presentationMode = Boolean(enabled);
+  document.documentElement.dataset.presentation = String(presentationMode);
+  if (!presentationMode) {
+    exitDirectorMode();
+    stopAnimation();
+    updatePlayControls();
+    return;
+  }
+  startDirectorMode();
+  requestAnimationFrame(() => $("scenePanel").scrollIntoView({ block: "center", behavior: reducedMotion ? "auto" : "smooth" }));
 }
 
 function renderGenerationTabs() {
@@ -1520,11 +1537,15 @@ $("themeToggle").addEventListener("click", () => {
 });
 
 $("autoDemoButton").addEventListener("click", () => { directorMode ? exitDirectorMode() : startDirectorMode(); });
+$("presentationButton").addEventListener("click", () => setPresentationMode(!presentationMode));
 $("playButton").addEventListener("click", () => { exitDirectorMode(); toggleAnimation(); });
 $("miniPlay").addEventListener("click", () => { exitDirectorMode(); toggleAnimation(); });
 $("resetButton").addEventListener("click", () => { exitDirectorMode(); stopAnimation(); setProgress(0); selectIssue(0, false, false); });
 $("timeline").addEventListener("input", (event) => { exitDirectorMode(); stopAnimation(); setProgress(event.target.value); });
 document.querySelectorAll(".top-nav a, .hero-actions a").forEach((link) => link.addEventListener("click", exitDirectorMode));
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && presentationMode) setPresentationMode(false);
+});
 
 if (motionQuery) {
   motionQuery.addEventListener("change", (event) => {
