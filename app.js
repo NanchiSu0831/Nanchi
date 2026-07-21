@@ -359,15 +359,18 @@ const sceneLibrary = {
       { icon: "🪝", category: "安全", title: "断电不能直接掉落", why: "空中抓取物一旦脱落，会对人员和设备产生额外风险。", solution: "使用自保持夹爪、机械保险、载荷检测、受控释放区和任务级风险边界。", x: 765, y: 260, time: 94 }
     ],
     markup: `
-      <line x1="50" y1="438" x2="892" y2="438" class="svg-floor" />
-      <text x="58" y="70" class="svg-muted-text">DRONE ASSEMBLY → VISUAL SERVO → COMPLIANT GRASP</text>
-      <g id="p3Shelf">
+      <g data-depth="background">
+        <line x1="50" y1="438" x2="892" y2="438" class="svg-floor" />
+        <text x="58" y="70" class="svg-muted-text">DRONE ASSEMBLY → VISUAL SERVO → COMPLIANT GRASP</text>
+        <ellipse cx="485" cy="420" rx="360" ry="15" class="svg-contact-shadow" />
+      </g>
+      <g id="p3Shelf" data-depth="background">
         <rect x="792" y="126" width="104" height="310" rx="12" class="svg-metal-soft" />
         <path d="M792 217h104M792 309h104" class="svg-detail" opacity=".45" />
         <rect id="p3Object" x="824" y="169" width="43" height="48" rx="9" class="svg-accent-stroke" />
         <circle cx="846" cy="193" r="7" class="svg-accent" />
       </g>
-      <g id="p3Drone" opacity="0">
+      <g id="p3Drone" data-depth="midground" opacity="0">
         <rect x="244" y="175" width="186" height="68" rx="26" class="svg-metal" />
         <path d="M264 181l-84-60M410 181l86-60M264 238l-82 59M410 238l87 58" class="svg-detail" stroke-width="6" />
         <ellipse id="p3RotorNW" cx="160" cy="108" rx="77" ry="12" class="svg-rotor svg-rotor-active" />
@@ -377,10 +380,10 @@ const sceneLibrary = {
         <rect x="291" y="187" width="92" height="19" rx="9" class="svg-sensor-window" />
         <circle cx="311" cy="196" r="5" class="svg-accent" /><rect x="330" y="190" width="15" height="12" rx="3" class="svg-metal-soft" /><circle cx="363" cy="196" r="5" class="svg-accent" />
         <path d="M292 217h90M337 181v44" class="svg-detail" opacity=".38" />
-        ${renderMechanicalJoint({ x: 337, y: 244, radius: 25, type: "wrist", connectorId: "aerial-light-tool" })}
+        ${renderFlightInterface({ x: 337, y: 244, radius: 25, connectorId: "aerial-light-tool" })}
       </g>
-      <g id="p3Arm" opacity="0">
-        ${renderMechanicalJoint({ x: 337, y: 244, radius: 24, type: "wrist", connectorId: "aerial-light-tool" })}
+      <g id="p3Arm" data-depth="foreground" opacity="0">
+        ${renderFlightInterface({ x: 337, y: 244, radius: 24, connectorId: "aerial-light-tool" })}
         <rect x="354" y="256" width="124" height="32" rx="15" transform="rotate(23 354 256)" class="svg-metal" />
         ${renderMechanicalJoint({ x: 473, y: 305, radius: 22, type: "elbow" })}
         <rect x="492" y="290" width="107" height="30" rx="14" transform="rotate(-10 492 290)" class="svg-metal" />
@@ -392,18 +395,18 @@ const sceneLibrary = {
           <circle cx="36" cy="0" r="5" class="svg-joint"/><circle cx="42" cy="22" r="5" class="svg-joint"/><circle cx="31" cy="43" r="5" class="svg-joint"/>
         </g>
       </g>
-      <g id="p3Vision" opacity="0">
+      <g id="p3Vision" data-depth="foreground" opacity="0">
         <path d="M425 207L824 193" class="svg-cable" /><circle cx="824" cy="193" r="54" class="svg-danger" />
         <text x="622" y="145" class="svg-label">VISUAL SERVO LOCK</text>
       </g>
-      <g id="p3Force" opacity="0"><path d="M692 311c55 40 84 37 110 3" class="svg-danger"/><text x="624" y="382" class="svg-muted-text">CONTACT FORCE → FLIGHT DISTURBANCE</text></g>
-      <g id="p3Attitude" opacity="0"><path d="M236 154h54M263 138v32M428 154h42" class="svg-safety-line" /><text x="242" y="133" class="svg-ui-micro">ATTITUDE HOLD</text></g>
-      <g id="p3CoG" opacity="0"><circle cx="337" cy="208" r="17" class="svg-selection-ring" /><path d="M328 208h18M337 199v18" class="svg-alignment-key" /><text x="350" y="214" class="svg-ui-micro">CoG SHIFT</text></g>
-      <g id="p3GraspLock" opacity="0"><path d="M719 251l10 10 20-23" class="svg-safety-line" /><text x="715" y="230" class="svg-ui-micro">GRASP LOCKED</text></g>
+      <g id="p3Force" data-depth="foreground" opacity="0"><path d="M692 311c55 40 84 37 110 3" class="svg-danger"/><text x="624" y="382" class="svg-muted-text">CONTACT FORCE → FLIGHT DISTURBANCE</text></g>
+      <g id="p3Attitude" data-depth="foreground" opacity="0"><path d="M236 154h54M263 138v32M428 154h42" class="svg-safety-line" /><text x="242" y="133" class="svg-ui-micro">ATTITUDE HOLD</text></g>
+      <g id="p3CoG" data-depth="foreground" opacity="0"><circle cx="337" cy="208" r="17" class="svg-selection-ring" /><path d="M328 208h18M337 199v18" class="svg-alignment-key" /><text x="350" y="214" class="svg-ui-micro">CoG SHIFT</text></g>
+      <g id="p3GraspLock" data-depth="foreground" opacity="0"><path d="M719 251l10 10 20-23" class="svg-safety-line" /><text x="715" y="230" class="svg-ui-micro">GRASP LOCKED</text></g>
     `,
     animate(t) {
       const spinUp = phase(t, .02, .16, easeOut);
-      opacity("p3Drone", phase(t, 0, .1));
+      opacity("p3Drone", .24 + .76 * phase(t, 0, .1));
       const assemble = phase(t, .16, .3, easeOut);
       opacity("p3Arm", assemble);
       const takeoff = phase(t, .18, .34);
@@ -448,14 +451,18 @@ const sceneLibrary = {
       { at: .96, label: "全身模型稳定运行" }
     ],
     issues: [
-      { icon: "🧍", category: "平衡", title: "换肢体后重建全身平衡", why: "头、手臂、手和腿的变化都会改变质心、惯量、支撑区域与步态稳定性。", solution: "第一代仅允许静态换装；连接后自动重建质心、惯量和关节限制，再逐级开放动作能力。", x: 472, y: 420, time: 86 },
-      { icon: "🧩", category: "标准", title: "同接口不代表任意乱插", why: "机械尺寸兼容，不等于电气、载荷、热管理和安全等级兼容。", solution: "建立接口等级、数字认证、组合白名单和自动拒绝机制。", x: 302, y: 244, time: 63 },
-      { icon: "🧠", category: "智能", title: "多个智能体必须统一协调", why: "局部智能如果各自优化，可能产生冲突动作、资源竞争或不一致的安全判断。", solution: "使用零件层、载体层、系统层三级控制，并由载体层掌握实时运动仲裁权。", x: 470, y: 285, time: 93 },
-      { icon: "🛡️", category: "安全", title: "单点失效不能导致肢体脱落", why: "在人附近工作的机器人必须在掉电、通信断开和锁止传感器故障时保持可控。", solution: "双机械锁、冗余检测、断电保持、降级模式与独立急停链路同时存在。", x: 637, y: 244, time: 72 }
+      { icon: "🧍", category: "平衡", title: "换肢体后重建全身平衡", why: "头、手臂、手和腿的变化都会改变质心、惯量、支撑区域与步态稳定性。", solution: "第一代仅允许静态换装；连接后自动重建质心、惯量和关节限制，再逐级开放动作能力。", x: 470, y: 350, time: 86 },
+      { icon: "🧩", category: "标准", title: "同接口不代表任意乱插", why: "机械尺寸兼容，不等于电气、载荷、热管理和安全等级兼容。", solution: "建立接口等级、数字认证、组合白名单和自动拒绝机制。", x: 392, y: 213, time: 63 },
+      { icon: "🧠", category: "智能", title: "多个智能体必须统一协调", why: "局部智能如果各自优化，可能产生冲突动作、资源竞争或不一致的安全判断。", solution: "使用零件层、载体层、系统层三级控制，并由载体层掌握实时运动仲裁权。", x: 470, y: 246, time: 93 },
+      { icon: "🛡️", category: "安全", title: "单点失效不能导致肢体脱落", why: "在人附近工作的机器人必须在掉电、通信断开和锁止传感器故障时保持可控。", solution: "双机械锁、冗余检测、断电保持、降级模式与独立急停链路同时存在。", x: 548, y: 213, time: 72 }
     ],
     markup: `
-      <line x1="48" y1="458" x2="892" y2="458" class="svg-floor" />
-      <text x="58" y="70" class="svg-muted-text">FULL BODY ASSEMBLY · DIGITAL IDENTITY · MULTI-AGENT COORDINATION</text>
+      <g data-depth="background">
+        <line x1="48" y1="458" x2="892" y2="458" class="svg-floor" />
+        <text x="58" y="70" class="svg-muted-text">FULL BODY ASSEMBLY · DIGITAL IDENTITY · MULTI-AGENT COORDINATION</text>
+        <ellipse cx="470" cy="444" rx="260" ry="16" class="svg-contact-shadow" />
+      </g>
+      <g id="p4Assembly" data-depth="midground" transform="translate(103 24) scale(.78)">
       <g id="p4Torso">
         <rect x="370" y="180" width="200" height="218" rx="54" class="svg-metal" />
         <path d="M398 235h144M470 195v171" class="svg-detail" opacity=".34" />
@@ -483,28 +490,29 @@ const sceneLibrary = {
         ${renderDexterousHand({ id: "p4RightHand", x: 846, y: 242, scale: .5, connectorId: "humanoid-right-wrist" })}
       </g>
       <g id="p4LeftLeg">
-        <g transform="translate(415 424)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
+        ${renderLoadBearingJoint({ x: 415, y: 424, radius: 27, connectorId: "humanoid-left-hip" })}
         <rect x="397" y="440" width="38" height="77" rx="18" class="svg-metal" />
-        <g transform="translate(416 514)"><circle r="22" class="svg-joint"/></g>
-        <rect x="400" y="526" width="32" height="18" rx="9" class="svg-metal" /><g transform="translate(416 532)"><circle r="11" class="svg-joint-inner"/></g><path d="M384 537h71" class="svg-detail" stroke-width="9" />
+        ${renderMechanicalJoint({ x: 416, y: 514, radius: 22, type: "elbow", connectorId: "humanoid-left-knee" })}
+        <rect x="400" y="526" width="32" height="18" rx="9" class="svg-metal" />${renderMechanicalJoint({ x: 416, y: 532, radius: 11, type: "wrist", connectorId: "humanoid-left-ankle" })}<path d="M384 537h71" class="svg-detail" stroke-width="9" />
       </g>
       <g id="p4RightLeg">
-        <g transform="translate(525 424)"><circle r="27" class="svg-joint"/><circle r="15" class="svg-joint-inner"/></g>
+        ${renderLoadBearingJoint({ x: 525, y: 424, radius: 27, connectorId: "humanoid-right-hip" })}
         <rect x="507" y="440" width="38" height="77" rx="18" class="svg-metal" />
-        <g transform="translate(526 514)"><circle r="22" class="svg-joint"/></g>
-        <rect x="510" y="526" width="32" height="18" rx="9" class="svg-metal" /><g transform="translate(526 532)"><circle r="11" class="svg-joint-inner"/></g><path d="M494 537h71" class="svg-detail" stroke-width="9" />
+        ${renderMechanicalJoint({ x: 526, y: 514, radius: 22, type: "elbow", connectorId: "humanoid-right-knee" })}
+        <rect x="510" y="526" width="32" height="18" rx="9" class="svg-metal" />${renderMechanicalJoint({ x: 526, y: 532, radius: 11, type: "wrist", connectorId: "humanoid-right-ankle" })}<path d="M494 537h71" class="svg-detail" stroke-width="9" />
       </g>
-      <g id="p4ModuleLocks" opacity="0"><circle cx="370" cy="242" r="39" class="svg-lock-ring"/><circle cx="570" cy="242" r="39" class="svg-lock-ring"/><circle cx="415" cy="398" r="35" class="svg-lock-ring"/><circle cx="525" cy="398" r="35" class="svg-lock-ring"/></g>
-      <g id="p4Network" opacity="0">
+      <g id="p4ModuleLocks" data-depth="foreground" opacity="0"><circle cx="370" cy="242" r="39" class="svg-lock-ring"/><circle cx="570" cy="242" r="39" class="svg-lock-ring"/><circle cx="415" cy="398" r="35" class="svg-lock-ring"/><circle cx="525" cy="398" r="35" class="svg-lock-ring"/></g>
+      <g id="p4Network" data-depth="foreground" opacity="0">
         <path d="M470 164v241M335 242h270M415 424h110" class="svg-cable" />
         <text x="605" y="363" class="svg-label">BODY MODEL UPDATED</text>
       </g>
-      <g id="p4Balance" opacity="0"><path d="M365 518h210l-52 18H416z" class="svg-balance-zone" /><circle cx="470" cy="410" r="18" class="svg-selection-ring" /><path d="M470 428v94" class="svg-safety-line" /><text x="486" y="447" class="svg-ui-micro">CoG / SUPPORT</text></g>
-      <g id="p4Drone" opacity="0" transform="translate(682 92) scale(.56)">
+      <g id="p4Balance" data-depth="foreground" opacity="0"><path d="M365 518h210l-52 18H416z" class="svg-balance-zone" /><circle cx="470" cy="410" r="18" class="svg-selection-ring" /><path d="M470 428v94" class="svg-safety-line" /><text x="486" y="447" class="svg-ui-micro">CoG / SUPPORT</text></g>
+      <g id="p4Drone" data-depth="background" opacity="0" transform="translate(682 92) scale(.56)">
         <rect x="0" y="36" width="152" height="54" rx="20" class="svg-metal" />
         <path d="M20 42l-58-35M132 42l58-35M20 86l-58 36M132 86l58 36" class="svg-detail" stroke-width="6" />
         <ellipse cx="-52" cy="0" rx="53" ry="10" class="svg-rotor"/><ellipse cx="203" cy="0" rx="53" ry="10" class="svg-rotor"/>
         <ellipse cx="-52" cy="129" rx="53" ry="10" class="svg-rotor"/><ellipse cx="203" cy="129" rx="53" ry="10" class="svg-rotor"/>
+      </g>
       </g>
     `,
     animate(t) {
@@ -879,24 +887,27 @@ function createFlightInterfaceChapter() {
       { icon: "🔒", category: "机械", title: "接口要兼顾轻量与断电保持", why: "飞行振动和突发姿态变化不能依赖磁力单独承载。", solution: "以轻量锥面定位和自保持锁止承担载荷，磁力只服务于捕获与找正。", x: 300, y: 289, time: 45 }
     ],
     markup: `
-      <line x1="48" y1="448" x2="892" y2="448" class="svg-floor" />
-      <text x="58" y="70" class="svg-muted-text">LIGHTWEIGHT FLIGHT INTERFACE · MASS / POWER / CoG BUDGET</text>
-      <g id="g2fiCarrier">
+      <g data-depth="background">
+        <line x1="48" y1="448" x2="892" y2="448" class="svg-floor" />
+        <text x="58" y="70" class="svg-muted-text">LIGHTWEIGHT FLIGHT INTERFACE · MASS / POWER / CoG BUDGET</text>
+        <ellipse cx="258" cy="415" rx="220" ry="17" class="svg-contact-shadow" />
+      </g>
+      <g id="g2fiCarrier" data-depth="midground">
         <rect x="112" y="244" width="290" height="94" rx="33" class="svg-metal" />
         <path d="M145 251l-68-47M369 251l68-47M145 331l-68 47M369 331l68 47" class="svg-detail" stroke-width="6" />
         <ellipse id="g2fiRotorNW" cx="69" cy="197" rx="54" ry="9" class="svg-rotor svg-rotor-active" /><ellipse id="g2fiRotorNE" cx="445" cy="197" rx="54" ry="9" class="svg-rotor svg-rotor-active" />
         <ellipse id="g2fiRotorSW" cx="69" cy="386" rx="54" ry="9" class="svg-rotor svg-rotor-active" /><ellipse id="g2fiRotorSE" cx="445" cy="386" rx="54" ry="9" class="svg-rotor svg-rotor-active" />
-        <rect x="212" y="265" width="91" height="21" rx="10" class="svg-sensor-window" /><circle cx="257" cy="314" r="38" class="svg-accent-stroke" /><circle cx="257" cy="314" r="19" class="svg-joint-inner" />
+        <rect x="212" y="265" width="91" height="21" rx="10" class="svg-sensor-window" />${renderFlightInterface({ x: 257, y: 314, radius: 38, id: "g2fiInterface" })}
         <text x="179" y="374" class="svg-ui-micro">CERTIFIED LIGHTWEIGHT CARRIER</text>
       </g>
-      <g id="g2fiTool">
-        <circle cx="570" cy="314" r="26" class="svg-accent-stroke" /><rect x="592" y="299" width="88" height="30" rx="14" class="svg-metal" /><path d="M670 306l34-14M672 315l39 2M670 324l31 16" class="svg-detail" stroke-width="6" />
+      <g id="g2fiTool" data-depth="foreground">
+        ${renderFlightInterface({ x: 570, y: 314, radius: 26, id: "g2fiToolInterface" })}<rect x="592" y="299" width="88" height="30" rx="14" class="svg-metal" /><path d="M670 306l34-14M672 315l39 2M670 324l31 16" class="svg-detail" stroke-width="6" />
         <text x="555" y="366" class="svg-ui-micro">LIGHT TOOL / 0.8 kg</text>
       </g>
-      <g id="g2fiCapture" opacity="0"><circle cx="257" cy="314" r="57" class="svg-magnetic-field" /><path d="M283 300l17 14-17 14" class="svg-alignment-key" /></g>
-      <g id="g2fiLock" opacity="0"><circle cx="257" cy="314" r="48" class="svg-lock-ring" /><circle cx="286" cy="314" r="5" class="svg-status-led" /></g>
-      <g id="g2fiBudget" opacity="0"><rect x="590" y="120" width="278" height="135" rx="20" class="svg-metal-soft" /><text x="614" y="151" class="svg-ui-title">FLIGHT ADMISSION CHECK</text><text x="614" y="181" class="svg-ui-copy">MASS 0.8 / 1.2 kg</text><text x="614" y="204" class="svg-ui-copy">POWER 34 / 90 W · CoG +12 mm</text><path d="M614 225h224" class="svg-data-line" /></g>
-      <g id="g2fiReady" opacity="0"><path d="M214 205l16 16 34-38" class="svg-safety-line" /><text x="250" y="216" class="svg-ui-title">FLIGHT BUS · SAFE</text></g>
+      <g id="g2fiCapture" data-depth="foreground" opacity="0"><circle cx="257" cy="314" r="57" class="svg-magnetic-field" /><path d="M283 300l17 14-17 14" class="svg-alignment-key" /></g>
+      <g id="g2fiLock" data-depth="foreground" opacity="0"><circle cx="257" cy="314" r="48" class="svg-lock-ring" /><circle cx="286" cy="314" r="5" class="svg-status-led" data-channel="safety" /></g>
+      <g id="g2fiBudget" data-depth="foreground" opacity="0"><rect x="590" y="120" width="278" height="135" rx="20" class="svg-technical-card" /><text x="614" y="151" class="svg-ui-title">FLIGHT ADMISSION CHECK</text><text x="614" y="181" class="svg-ui-copy">MASS 0.8 / 1.2 kg</text><text x="614" y="204" class="svg-ui-copy">POWER 34 / 90 W · CoG +12 mm</text><path d="M614 225h224" class="svg-power-line" /><circle cx="844" cy="225" r="4" class="svg-status-led" data-channel="power" /></g>
+      <g id="g2fiReady" data-depth="foreground" opacity="0"><path d="M214 205l16 16 34-38" class="svg-safety-line" /><text x="250" y="216" class="svg-ui-title">FLIGHT BUS · SAFE</text></g>
     `,
     animate(t) {
       const spin = phase(t, .02, .15, easeOut);
@@ -933,18 +944,21 @@ function createHighAltitudeGraspChapter() {
       { icon: "🪝", category: "安全", title: "抓取失效需要受控保护", why: "高处作业中的掉落或意外释放会放大风险。", solution: "采用自保持末端、载荷检测、受控释放区和任务级风险边界。", x: 728, y: 252, time: 78 }
     ],
     markup: `
-      <line x1="48" y1="450" x2="892" y2="450" class="svg-floor" />
-      <text x="58" y="70" class="svg-muted-text">HIGH-ALTITUDE INSPECTION · VISION LOCK · PROTECTED RETREAT</text>
-      <g id="g2hiTower"><rect x="750" y="106" width="126" height="334" rx="18" class="svg-metal-soft" /><path d="M750 193h126M750 282h126M750 371h126" class="svg-detail" opacity=".36" /><rect id="g2hiObject" x="790" y="159" width="44" height="44" rx="8" class="svg-accent-stroke" /><circle cx="812" cy="181" r="7" class="svg-accent" /></g>
-      <g id="g2hiDrone">
+      <g data-depth="background">
+        <line x1="48" y1="450" x2="892" y2="450" class="svg-floor" />
+        <text x="58" y="70" class="svg-muted-text">HIGH-ALTITUDE INSPECTION · VISION LOCK · PROTECTED RETREAT</text>
+        <ellipse cx="440" cy="421" rx="335" ry="15" class="svg-contact-shadow" />
+      </g>
+      <g id="g2hiTower" data-depth="background"><rect x="750" y="106" width="126" height="334" rx="18" class="svg-metal-soft" /><path d="M750 193h126M750 282h126M750 371h126" class="svg-detail" opacity=".36" /><rect id="g2hiObject" x="790" y="159" width="44" height="44" rx="8" class="svg-accent-stroke" /><circle cx="812" cy="181" r="7" class="svg-accent" /></g>
+      <g id="g2hiDrone" data-depth="midground">
         <rect x="128" y="234" width="176" height="62" rx="24" class="svg-metal" /><path d="M148 242l-66-46M284 242l66-46M148 288l-66 46M284 288l66 46" class="svg-detail" stroke-width="6" />
         <ellipse id="g2hiRotorNW" cx="76" cy="190" rx="56" ry="9" class="svg-rotor svg-rotor-active" /><ellipse id="g2hiRotorNE" cx="356" cy="190" rx="56" ry="9" class="svg-rotor svg-rotor-active" /><ellipse id="g2hiRotorSW" cx="76" cy="340" rx="56" ry="9" class="svg-rotor svg-rotor-active" /><ellipse id="g2hiRotorSE" cx="356" cy="340" rx="56" ry="9" class="svg-rotor svg-rotor-active" />
         <rect x="178" y="250" width="74" height="16" rx="8" class="svg-sensor-window" />
       </g>
-      <g id="g2hiTool"><circle cx="256" cy="302" r="19" class="svg-accent-stroke" /><rect x="271" y="293" width="110" height="25" rx="12" class="svg-metal" /><path d="M372 298l34-13M374 305l39 2M372 312l31 15" class="svg-detail" stroke-width="6" /></g>
-      <g id="g2hiVision" opacity="0"><path d="M242 257L812 181" class="svg-data-line" /><circle cx="812" cy="181" r="60" class="svg-selection-ring" /><text x="558" y="143" class="svg-ui-title">VISION SERVO / LOCK</text></g>
-      <g id="g2hiContact" opacity="0"><path d="M697 290c47 31 76 29 107-4" class="svg-danger" /><text x="598" y="372" class="svg-ui-micro">CONTACT FORCE · PROTECTED GRASP</text></g>
-      <g id="g2hiRetreat" opacity="0"><path d="M520 390h130" class="svg-safety-line" /><path d="M638 382l14 8-14 8" class="svg-safety-line" /><text x="507" y="414" class="svg-ui-micro">CONTROLLED RETREAT</text></g>
+      <g id="g2hiTool" data-depth="foreground">${renderFlightInterface({ x: 256, y: 302, radius: 19, id: "g2hiToolInterface" })}<rect x="271" y="293" width="110" height="25" rx="12" class="svg-metal" /><path d="M372 298l34-13M374 305l39 2M372 312l31 15" class="svg-detail" stroke-width="6" /></g>
+      <g id="g2hiVision" data-depth="foreground" opacity="0"><path d="M242 257L812 181" class="svg-data-line" /><circle cx="812" cy="181" r="60" class="svg-selection-ring" /><text x="558" y="143" class="svg-ui-title">VISION SERVO / LOCK</text></g>
+      <g id="g2hiContact" data-depth="foreground" opacity="0"><path d="M697 290c47 31 76 29 107-4" class="svg-danger" /><text x="598" y="372" class="svg-ui-micro">CONTACT FORCE · PROTECTED GRASP</text></g>
+      <g id="g2hiRetreat" data-depth="foreground" opacity="0"><path d="M520 390h130" class="svg-safety-line" /><path d="M638 382l14 8-14 8" class="svg-safety-line" /><text x="507" y="414" class="svg-ui-micro">CONTROLLED RETREAT</text></g>
     `,
     animate(t) {
       const scan = phase(t, .14, .3);
@@ -984,15 +998,18 @@ function createUpperLimbChapter() {
       { icon: "🦾", category: "动力学", title: "上肢更换会改变动作边界", why: "不同手臂和工具改变可达范围、惯量和碰撞包络。", solution: "连接后重新加载运动学、惯量和软限位，逐级开放速度与力量。", x: 698, y: 188, time: 82 }
     ],
     markup: `
-      <line x1="48" y1="448" x2="892" y2="448" class="svg-floor" />
-      <text x="58" y="70" class="svg-muted-text">UPPER-LIMB MODULARITY · CERTIFIED SHOULDER / ARM / HAND COMBINATION</text>
-      <g id="g3ulTorso"><rect x="260" y="202" width="228" height="196" rx="52" class="svg-metal" /><path d="M290 252h168M374 220v147" class="svg-detail" opacity=".35" />${renderMechanicalJoint({ x: 492, y: 246, radius: 43, type: "shoulder", connectorId: "humanoid-right-shoulder" })}</g>
-      <g id="g3ulArm">
+      <g data-depth="background">
+        <line x1="48" y1="448" x2="892" y2="448" class="svg-floor" />
+        <text x="58" y="70" class="svg-muted-text">UPPER-LIMB MODULARITY · CERTIFIED SHOULDER / ARM / HAND COMBINATION</text>
+        <ellipse cx="560" cy="416" rx="300" ry="16" class="svg-contact-shadow" />
+      </g>
+      <g id="g3ulTorso" data-depth="midground"><rect x="260" y="202" width="228" height="196" rx="52" class="svg-metal" /><path d="M290 252h168M374 220v147" class="svg-detail" opacity=".35" />${renderMechanicalJoint({ x: 492, y: 246, radius: 43, type: "shoulder", connectorId: "humanoid-right-shoulder" })}</g>
+      <g id="g3ulArm" data-depth="foreground">
         ${renderMechanicalJoint({ x: 543, y: 246, radius: 35, type: "shoulder", connectorId: "humanoid-right-shoulder" })}<rect x="570" y="228" width="116" height="37" rx="17" class="svg-metal" /><path d="M577 268C616 284 651 279 684 258" class="svg-cable-guide" />${renderMechanicalJoint({ x: 695, y: 246, radius: 26, type: "elbow" })}<rect x="718" y="231" width="87" height="31" rx="15" class="svg-metal" />${renderMechanicalJoint({ x: 815, y: 246, radius: 20, type: "wrist", connectorId: "humanoid-right-wrist" })}${renderDexterousHand({ id: "g3ulHand", x: 836, y: 246, scale: .46, connectorId: "humanoid-right-wrist" })}
       </g>
-      <g id="g3ulCapture" opacity="0"><circle cx="492" cy="246" r="62" class="svg-magnetic-field" /><path d="M514 232l18 14-18 14" class="svg-alignment-key" /></g>
-      <g id="g3ulLock" opacity="0"><circle cx="492" cy="246" r="54" class="svg-lock-ring" /><circle cx="524" cy="246" r="5" class="svg-status-led" /></g>
-      <g id="g3ulModel" opacity="0"><rect x="551" y="105" width="294" height="89" rx="17" class="svg-metal-soft" /><text x="574" y="136" class="svg-ui-title">UPPER-LIMB MODEL LOADED</text><text x="574" y="160" class="svg-ui-copy">DOF · LIMITS · PAYLOAD · COLLISION ENVELOPE</text><path d="M574 177h239" class="svg-data-line" /></g>
+      <g id="g3ulCapture" data-depth="foreground" opacity="0"><circle cx="492" cy="246" r="62" class="svg-magnetic-field" /><path d="M514 232l18 14-18 14" class="svg-alignment-key" /></g>
+      <g id="g3ulLock" data-depth="foreground" opacity="0"><circle cx="492" cy="246" r="54" class="svg-lock-ring" /><circle cx="524" cy="246" r="5" class="svg-status-led" data-channel="safety" /></g>
+      <g id="g3ulModel" data-depth="foreground" opacity="0"><rect x="551" y="105" width="294" height="89" rx="17" class="svg-technical-card" /><text x="574" y="136" class="svg-ui-title">UPPER-LIMB MODEL LOADED</text><text x="574" y="160" class="svg-ui-copy">DOF · LIMITS · PAYLOAD · COLLISION ENVELOPE</text><path d="M574 177h239" class="svg-calibration-line" /></g>
     `,
     animate(t) {
       const approach = phase(t, .14, .32);
@@ -1024,31 +1041,34 @@ function createLegInterfaceChapter() {
     ],
     issues: [
       { icon: "🦿", category: "承载", title: "腿部接口承受复杂冲击", why: "行走时接口同时面对周期载荷、剪切、扭矩和偶发冲击。", solution: "使用机械定位、双锁止和载荷监测，磁力只用于装配捕获。", x: 472, y: 238, time: 52 },
-      { icon: "👣", category: "安全", title: "足底状态决定动作权限", why: "支撑状态不明确时开放关节动作会威胁平衡。", solution: "足底受力、锁止状态和姿态估计共同决定可用动作等级。", x: 680, y: 422, time: 82 }
+      { icon: "👣", category: "安全", title: "足底状态决定动作权限", why: "支撑状态不明确时开放关节动作会威胁平衡。", solution: "足底受力、锁止状态和姿态估计共同决定可用动作等级。", x: 526, y: 430, time: 82 }
     ],
     markup: `
-      <line x1="48" y1="458" x2="892" y2="458" class="svg-floor" />
-      <text x="58" y="70" class="svg-muted-text">LEGS & LOAD INTERFACE · DOUBLE LOCK · FOOT LOAD VERIFICATION</text>
-      <g id="g3legPelvis"><rect x="336" y="164" width="268" height="116" rx="38" class="svg-metal" /><path d="M368 218h204M470 181v82" class="svg-detail" opacity=".35" /><circle cx="414" cy="280" r="42" class="svg-accent-stroke" /><circle cx="526" cy="280" r="42" class="svg-accent-stroke" /></g>
-      <g id="g3legLeft"><g transform="translate(414 307)"><circle r="31" class="svg-joint"/></g><rect x="392" y="329" width="44" height="91" rx="20" class="svg-metal"/><g transform="translate(414 428)"><circle r="26" class="svg-joint"/></g><rect x="396" y="447" width="36" height="53" rx="17" class="svg-metal"/><path d="M375 514h78" class="svg-detail" stroke-width="10"/></g>
-      <g id="g3legRight"><g transform="translate(526 307)"><circle r="31" class="svg-joint"/></g><rect x="504" y="329" width="44" height="91" rx="20" class="svg-metal"/><g transform="translate(526 428)"><circle r="26" class="svg-joint"/></g><rect x="508" y="447" width="36" height="53" rx="17" class="svg-metal"/><path d="M487 514h78" class="svg-detail" stroke-width="10"/></g>
-      <g id="g3legCapture" opacity="0"><circle cx="414" cy="280" r="62" class="svg-magnetic-field"/><circle cx="526" cy="280" r="62" class="svg-magnetic-field"/></g>
-      <g id="g3legLock" opacity="0"><circle cx="414" cy="280" r="54" class="svg-lock-ring"/><circle cx="526" cy="280" r="54" class="svg-lock-ring"/></g>
-      <g id="g3legFootLoad" opacity="0"><path d="M376 526h76M488 526h76" class="svg-safety-line" stroke-width="6"/><text x="344" y="552" class="svg-ui-micro">FOOT LOAD / SUPPORT VERIFIED</text></g>
-      <g id="g3legSupport" opacity="0"><path d="M352 540h238l-44 24H396z" class="svg-balance-zone"/><text x="608" y="531" class="svg-ui-title">SUPPORT DOMAIN READY</text></g>
+      <g data-depth="background">
+        <line x1="48" y1="448" x2="892" y2="448" class="svg-floor" />
+        <text x="58" y="68" class="svg-muted-text">LEGS & LOAD INTERFACE · DOUBLE LOCK · FOOT LOAD VERIFICATION</text>
+        <ellipse cx="470" cy="438" rx="166" ry="13" class="svg-contact-shadow" />
+      </g>
+      <g id="g3legPelvis" data-depth="midground"><rect x="336" y="128" width="268" height="112" rx="38" class="svg-metal" /><path d="M368 184h204M470 145v78" class="svg-detail" opacity=".35" /><circle cx="414" cy="252" r="42" class="svg-accent-stroke" /><circle cx="526" cy="252" r="42" class="svg-accent-stroke" /></g>
+      <g id="g3legLeft" data-depth="foreground">${renderLoadBearingJoint({ x: 414, y: 252, radius: 31, connectorId: "humanoid-left-hip" })}<rect x="392" y="276" width="44" height="69" rx="20" class="svg-metal"/><path d="M399 286v46" class="svg-material-highlight"/>${renderMechanicalJoint({ x: 414, y: 351, radius: 25, type: "elbow", connectorId: "humanoid-left-knee" })}<rect x="396" y="370" width="36" height="42" rx="16" class="svg-metal"/>${renderMechanicalJoint({ x: 414, y: 418, radius: 18, type: "wrist", connectorId: "humanoid-left-ankle" })}<path d="M375 432h78" class="svg-detail" stroke-width="10"/></g>
+      <g id="g3legRight" data-depth="foreground">${renderLoadBearingJoint({ x: 526, y: 252, radius: 31, connectorId: "humanoid-right-hip" })}<rect x="504" y="276" width="44" height="69" rx="20" class="svg-metal"/><path d="M511 286v46" class="svg-material-highlight"/>${renderMechanicalJoint({ x: 526, y: 351, radius: 25, type: "elbow", connectorId: "humanoid-right-knee" })}<rect x="508" y="370" width="36" height="42" rx="16" class="svg-metal"/>${renderMechanicalJoint({ x: 526, y: 418, radius: 18, type: "wrist", connectorId: "humanoid-right-ankle" })}<path d="M487 432h78" class="svg-detail" stroke-width="10"/></g>
+      <g id="g3legCapture" data-depth="foreground" opacity="0"><circle cx="414" cy="252" r="62" class="svg-magnetic-field"/><circle cx="526" cy="252" r="62" class="svg-magnetic-field"/></g>
+      <g id="g3legLock" data-depth="foreground" opacity="0"><circle cx="414" cy="252" r="54" class="svg-lock-ring"/><circle cx="526" cy="252" r="54" class="svg-lock-ring"/></g>
+      <g id="g3legFootLoad" data-depth="foreground" opacity="0"><path d="M376 441h76M488 441h76" class="svg-safety-line" stroke-width="5"/><text x="612" y="431" class="svg-ui-micro">FOOT LOAD / SUPPORT</text></g>
+      <g id="g3legSupport" data-depth="foreground" opacity="0"><path d="M362 443h216l-38 16H400z" class="svg-balance-zone"/><text x="616" y="448" class="svg-ui-title">SUPPORT READY</text></g>
     `,
     animate(t) {
       const approach = phase(t, .14, .32);
       const lock = phase(t, .34, .53);
       const foot = phase(t, .54, .7);
       const support = phase(t, .72, .94);
-      transform("g3legLeft", -72 * (1 - approach), 76 * (1 - approach), 0, 414, 307);
-      transform("g3legRight", 72 * (1 - approach), 76 * (1 - approach), 0, 526, 307);
+      transform("g3legLeft", -72 * (1 - approach), 76 * (1 - approach), 0, 414, 252);
+      transform("g3legRight", 72 * (1 - approach), 76 * (1 - approach), 0, 526, 252);
       opacity("g3legCapture", phase(t, .24, .39) * (1 - lock));
       opacity("g3legLock", lock);
       opacity("g3legFootLoad", foot);
       opacity("g3legSupport", support);
-      transform("g3legPelvis", 0, oscillate(t, support * 1.2, 2), 0, 470, 220);
+      transform("g3legPelvis", 0, oscillate(t, support * 1.2, 2), 0, 470, 184);
     }
   };
 }
