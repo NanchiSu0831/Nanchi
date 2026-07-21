@@ -9,7 +9,8 @@ const connectorData = {
 
 function renderMechanicalJoint({ x, y, radius = 26, type = "elbow", id = "", connectorId = "" }) {
   const identity = id ? ` id="${id}"` : "";
-  const connector = connectorId ? ` class="connector-hotspot" data-connector-id="${connectorId}"` : "";
+  const interfaceTier = connectorId.includes("aerial") ? "aerial" : type === "shoulder" ? "load" : "tool";
+  const connector = connectorId ? ` class="connector-hotspot interface-${interfaceTier}" data-connector-id="${connectorId}" data-interface-tier="${interfaceTier}"` : "";
   const bolts = `
     <circle cx="${-radius * .54}" cy="${-radius * .54}" r="3" class="svg-bolt" />
     <circle cx="${radius * .54}" cy="${-radius * .54}" r="3" class="svg-bolt" />
@@ -20,6 +21,7 @@ function renderMechanicalJoint({ x, y, radius = 26, type = "elbow", id = "", con
     return `
       <g${identity}${connector} transform="translate(${x} ${y})">
         <circle r="${radius + 9}" class="svg-gear-ring" />
+        <circle r="${radius + 5}" class="svg-interface-recess" />
         <ellipse rx="${radius + 6}" ry="${radius * .56}" transform="rotate(-32)" class="svg-axis-ring" />
         <ellipse rx="${radius * .56}" ry="${radius + 6}" transform="rotate(32)" class="svg-axis-ring" />
         <circle r="${radius}" class="svg-joint" /><circle r="${radius * .62}" class="svg-joint-inner" />
@@ -27,6 +29,7 @@ function renderMechanicalJoint({ x, y, radius = 26, type = "elbow", id = "", con
         <rect x="${radius * .4}" y="${-radius * .54}" width="${radius * .88}" height="${radius * 1.08}" rx="${radius * .22}" class="svg-metal-soft" />
         <circle cx="${radius * .84}" cy="0" r="${radius * .31}" class="svg-axis-ring" />
         <rect x="${radius * .87}" y="${-radius * .87}" width="${radius * .23}" height="${radius * .31}" rx="3" class="svg-lock-tab" />
+        <path d="M${-radius * .48} ${-radius * .44}C${-radius * .14} ${-radius * .64} ${radius * .17} ${-radius * .63} ${radius * .48} ${-radius * .4}" class="svg-material-highlight" />
         ${bolts}
       </g>`;
   }
@@ -38,6 +41,7 @@ function renderMechanicalJoint({ x, y, radius = 26, type = "elbow", id = "", con
         <circle r="${radius * .63}" class="svg-axis-ring" /><circle r="${radius * .31}" class="svg-joint-inner" />
         <rect x="${-radius * .16}" y="${-radius * .94}" width="${radius * .32}" height="${radius * .34}" rx="2" class="svg-lock-tab" />
         <rect x="${radius * .58}" y="${-radius * .16}" width="${radius * .34}" height="${radius * .32}" rx="2" class="svg-lock-tab" />
+        <path d="M${radius * .02} ${-radius * .82}l${radius * .18} ${radius * .18}l${-radius * .18} ${radius * .18}" class="svg-alignment-key" />
         <circle cx="${radius * .38}" cy="${-radius * .37}" r="${Math.max(2, radius * .1)}" class="svg-accent" />
         <circle cx="${radius * .5}" cy="0" r="${Math.max(2, radius * .1)}" class="svg-accent" />
         <circle cx="${radius * .38}" cy="${radius * .37}" r="${Math.max(2, radius * .1)}" class="svg-accent" />
@@ -50,8 +54,39 @@ function renderMechanicalJoint({ x, y, radius = 26, type = "elbow", id = "", con
       <circle r="${radius * .62}" class="svg-joint-inner" /><circle r="${radius * .25}" class="svg-axis-ring" />
       <rect x="${radius * .38}" y="${-radius * .46}" width="${radius * .75}" height="${radius * .92}" rx="${radius * .2}" class="svg-metal-soft" />
       <circle cx="${radius * .76}" cy="0" r="${radius * .25}" class="svg-axis-ring" />
+      <path d="M${-radius * .52} ${-radius * .38}C${-radius * .2} ${-radius * .58} ${radius * .18} ${-radius * .56} ${radius * .48} ${-radius * .32}" class="svg-material-highlight" />
       <path d="M${-radius * .78} ${radius * .45}C${-radius * .18} ${radius * .88} ${radius * .24} ${radius * .86} ${radius * .58} ${radius * .51}" class="svg-cable-guide" />
       ${bolts}
+    </g>`;
+}
+
+function renderLoadBearingJoint({ x, y, radius = 36, connectorId = "", id = "" }) {
+  const identity = id ? ` id="${id}"` : "";
+  const connector = connectorId ? ` class="connector-hotspot interface-load" data-connector-id="${connectorId}" data-interface-tier="load"` : "";
+  return `
+    <g${identity}${connector} transform="translate(${x} ${y})">
+      <circle r="${radius + 11}" class="svg-gear-ring svg-interface-tier-load" />
+      <circle r="${radius + 4}" class="svg-interface-recess" />
+      <circle r="${radius}" class="svg-joint" /><circle r="${radius * .59}" class="svg-joint-inner" />
+      <circle r="${radius * .26}" class="svg-axis-ring" />
+      <rect x="${radius * .64}" y="${-radius * .37}" width="${radius * .5}" height="${radius * .74}" rx="${radius * .16}" class="svg-metal-soft" />
+      <rect x="${-radius * .19}" y="${-radius * 1.05}" width="${radius * .38}" height="${radius * .31}" rx="3" class="svg-lock-tab" />
+      <rect x="${-radius * .19}" y="${radius * .74}" width="${radius * .38}" height="${radius * .31}" rx="3" class="svg-lock-tab" />
+      <circle cx="${radius * .4}" cy="${-radius * .4}" r="3" class="svg-bolt" /><circle cx="${radius * .4}" cy="${radius * .4}" r="3" class="svg-bolt" />
+      <path d="M${-radius * .58} ${-radius * .3}C${-radius * .18} ${-radius * .62} ${radius * .22} ${-radius * .55} ${radius * .52} ${-radius * .28}" class="svg-material-highlight" />
+    </g>`;
+}
+
+function renderFlightInterface({ x, y, radius = 22, connectorId = "aerial-light-tool", id = "" }) {
+  const identity = id ? ` id="${id}"` : "";
+  return `
+    <g${identity} class="connector-hotspot interface-aerial" data-connector-id="${connectorId}" data-interface-tier="aerial" transform="translate(${x} ${y})">
+      <circle r="${radius + 6}" class="svg-gear-ring svg-interface-tier-aerial" />
+      <circle r="${radius}" class="svg-accent-stroke" /><circle r="${radius * .53}" class="svg-interface-recess" />
+      <path d="M0 ${-radius * .8}l${radius * .18} ${radius * .2}l${-radius * .18} ${radius * .2}" class="svg-alignment-key" />
+      <circle cx="${radius * .42}" cy="${-radius * .3}" r="${Math.max(2, radius * .1)}" class="svg-status-led" data-channel="power" />
+      <circle cx="${radius * .5}" cy="0" r="${Math.max(2, radius * .1)}" class="svg-status-led" data-channel="data" />
+      <circle cx="${radius * .42}" cy="${radius * .3}" r="${Math.max(2, radius * .1)}" class="svg-status-led" data-channel="id" />
     </g>`;
 }
 
@@ -1036,6 +1071,83 @@ const generations = [
   }
 ];
 
+const cameraPlans = {
+  "gen1-smart-interface": [
+    { at: 0, x: 470, y: 270, scale: 1, foreground: 1, midground: 1, background: 1 },
+    { at: .12, x: 500, y: 252, scale: 1.04, foreground: 1, midground: 1, background: .9 },
+    { at: .42, x: 621, y: 229, scale: 1.34, foreground: 1, midground: 1, background: .55 },
+    { at: .72, x: 660, y: 205, scale: 1.42, foreground: 1, midground: 1, background: .42 },
+    { at: .94, x: 515, y: 243, scale: 1.08, foreground: 1, midground: 1, background: .82 },
+    { at: 1, x: 470, y: 270, scale: 1.02, foreground: 1, midground: 1, background: 1 }
+  ],
+  "gen1-tool-ecosystem": [
+    { at: 0, x: 472, y: 273, scale: 1, foreground: 1, midground: 1, background: 1 },
+    { at: .16, x: 560, y: 269, scale: 1.1, foreground: 1, midground: 1, background: .86 },
+    { at: .48, x: 681, y: 261, scale: 1.34, foreground: 1, midground: 1, background: .52 },
+    { at: .68, x: 202, y: 151, scale: 1.38, foreground: 1, midground: 1, background: .48 },
+    { at: .86, x: 372, y: 370, scale: 1.28, foreground: 1, midground: 1, background: .66 },
+    { at: 1, x: 472, y: 275, scale: 1.03, foreground: 1, midground: 1, background: .95 }
+  ],
+  "gen1-arm-migration": [
+    { at: 0, x: 470, y: 282, scale: 1, foreground: 1, midground: 1, background: 1 },
+    { at: .12, x: 250, y: 276, scale: 1.14, foreground: 1, midground: 1, background: .8 },
+    { at: .35, x: 194, y: 292, scale: 1.42, foreground: 1, midground: 1, background: .5 },
+    { at: .62, x: 515, y: 266, scale: 1.18, foreground: 1, midground: 1, background: .7 },
+    { at: .81, x: 705, y: 278, scale: 1.4, foreground: 1, midground: 1, background: .48 },
+    { at: 1, x: 493, y: 278, scale: 1.04, foreground: 1, midground: 1, background: .96 }
+  ],
+  "gen1-intelligent-dispatch": [
+    { at: 0, x: 470, y: 274, scale: 1, foreground: 1, midground: 1, background: 1 },
+    { at: .14, x: 470, y: 257, scale: 1.2, foreground: 1, midground: 1, background: .72 },
+    { at: .54, x: 470, y: 290, scale: 1.38, foreground: 1, midground: 1, background: .46 },
+    { at: .72, x: 642, y: 330, scale: 1.26, foreground: 1, midground: 1, background: .58 },
+    { at: .86, x: 470, y: 290, scale: 1.06, foreground: 1, midground: 1, background: .94 },
+    { at: 1, x: 470, y: 274, scale: 1.02, foreground: 1, midground: 1, background: 1 }
+  ],
+  "gen2-lightweight-flight-interface": [
+    { at: 0, x: 470, y: 286, scale: 1, foreground: 1, midground: 1, background: 1 },
+    { at: .16, x: 380, y: 310, scale: 1.17, foreground: 1, midground: 1, background: .78 },
+    { at: .42, x: 257, y: 314, scale: 1.42, foreground: 1, midground: 1, background: .5 },
+    { at: .62, x: 701, y: 185, scale: 1.35, foreground: 1, midground: 1, background: .5 },
+    { at: 1, x: 470, y: 286, scale: 1.03, foreground: 1, midground: 1, background: .98 }
+  ],
+  "gen2-flight-arm-coordination": [
+    { at: 0, x: 530, y: 266, scale: 1.02, foreground: 1, midground: 1, background: 1 },
+    { at: .28, x: 355, y: 227, scale: 1.18, foreground: 1, midground: 1, background: .8 },
+    { at: .56, x: 598, y: 238, scale: 1.23, foreground: 1, midground: 1, background: .65 },
+    { at: .76, x: 716, y: 274, scale: 1.4, foreground: 1, midground: 1, background: .46 },
+    { at: 1, x: 520, y: 258, scale: 1.04, foreground: 1, midground: 1, background: .96 }
+  ],
+  "gen2-high-altitude-grasp": [
+    { at: 0, x: 500, y: 267, scale: 1.02, foreground: 1, midground: 1, background: 1 },
+    { at: .3, x: 435, y: 244, scale: 1.18, foreground: 1, midground: 1, background: .76 },
+    { at: .58, x: 652, y: 232, scale: 1.24, foreground: 1, midground: 1, background: .6 },
+    { at: .78, x: 807, y: 190, scale: 1.43, foreground: 1, midground: 1, background: .46 },
+    { at: 1, x: 500, y: 267, scale: 1.04, foreground: 1, midground: 1, background: .96 }
+  ],
+  "gen3-upper-limb-modularity": [
+    { at: 0, x: 502, y: 272, scale: 1.04, foreground: 1, midground: 1, background: 1 },
+    { at: .3, x: 493, y: 246, scale: 1.42, foreground: 1, midground: 1, background: .48 },
+    { at: .62, x: 698, y: 150, scale: 1.35, foreground: 1, midground: 1, background: .5 },
+    { at: .9, x: 625, y: 249, scale: 1.12, foreground: 1, midground: 1, background: .82 },
+    { at: 1, x: 502, y: 272, scale: 1.03, foreground: 1, midground: 1, background: .98 }
+  ],
+  "gen3-legs-and-load-interface": [
+    { at: 0, x: 470, y: 326, scale: 1.05, foreground: 1, midground: 1, background: 1 },
+    { at: .34, x: 470, y: 280, scale: 1.38, foreground: 1, midground: 1, background: .48 },
+    { at: .62, x: 470, y: 474, scale: 1.34, foreground: 1, midground: 1, background: .5 },
+    { at: .86, x: 470, y: 388, scale: 1.12, foreground: 1, midground: 1, background: .82 },
+    { at: 1, x: 470, y: 326, scale: 1.04, foreground: 1, midground: 1, background: .98 }
+  ],
+  "gen3-whole-body-balance": [
+    { at: 0, x: 470, y: 283, scale: 1.04, foreground: 1, midground: 1, background: 1 },
+    { at: .32, x: 470, y: 275, scale: 1.2, foreground: 1, midground: 1, background: .72 },
+    { at: .62, x: 470, y: 288, scale: 1.35, foreground: 1, midground: 1, background: .48 },
+    { at: .82, x: 470, y: 372, scale: 1.2, foreground: 1, midground: 1, background: .68 },
+    { at: 1, x: 470, y: 290, scale: 1.05, foreground: 1, midground: 1, background: .98 }
+  ]
+};
+
 let activeGeneration = 0;
 let activeChapter = 0;
 let progress = 0;
@@ -1044,6 +1156,7 @@ let lastTimestamp = null;
 let animationFrame = null;
 let directorMode = false;
 let directorAdvanceAt = null;
+let depthNodes = [];
 
 const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 let reducedMotion = Boolean(motionQuery && motionQuery.matches);
@@ -1060,6 +1173,61 @@ function transform(id, x = 0, y = 0, r = 0, cx = 0, cy = 0, prefix = "") {
   if (!node) return;
   const local = `translate(${x} ${y}) rotate(${r} ${cx} ${cy})`;
   node.setAttribute("transform", prefix ? `${prefix} ${local}` : local);
+}
+
+function interpolateCameraValue(start, end, amount) { return start + (end - start) * easeInOut(amount); }
+
+function getCameraState(chapterId, t) {
+  const plan = cameraPlans[chapterId];
+  if (!plan || !plan.length) return { x: 470, y: 270, scale: 1, rotation: 0, foreground: 1, midground: 1, background: 1, opacity: 1 };
+  const nextIndex = plan.findIndex((frame) => frame.at > t);
+  if (nextIndex <= 0) return { rotation: 0, opacity: 1, ...plan[0] };
+  if (nextIndex === -1) return { rotation: 0, opacity: 1, ...plan[plan.length - 1] };
+  const previous = plan[nextIndex - 1];
+  const next = plan[nextIndex];
+  const amount = clamp((t - previous.at) / (next.at - previous.at));
+  const interpolate = (key, fallback) => interpolateCameraValue(previous[key] ?? fallback, next[key] ?? fallback, amount);
+  return {
+    x: interpolate("x", 470),
+    y: interpolate("y", 270),
+    scale: interpolate("scale", 1),
+    rotation: interpolate("rotation", 0),
+    foreground: interpolate("foreground", 1),
+    midground: interpolate("midground", 1),
+    background: interpolate("background", 1),
+    opacity: interpolate("opacity", 1)
+  };
+}
+
+function setCamera(x = 470, y = 270, scale = 1, rotation = 0) {
+  const layer = $("cameraLayer");
+  if (!layer) return;
+  layer.setAttribute("transform", `translate(470 270) scale(${scale}) rotate(${rotation}) translate(${-x} ${-y})`);
+}
+
+function setSceneOpacity(value = 1) {
+  const scene = $("sceneContent");
+  if (scene) scene.setAttribute("opacity", String(clamp(value)));
+}
+
+function cacheSceneDepthNodes() {
+  depthNodes = [...document.querySelectorAll("#sceneContent [data-depth]")];
+  depthNodes.forEach((node) => node.setAttribute("data-camera-depth", node.dataset.depth || "midground"));
+}
+
+function setFocusDepth(foreground = 1, midground = 1, background = 1) {
+  const scene = $("sceneContent");
+  if (!scene) return;
+  scene.style.setProperty("--scene-foreground-opacity", String(clamp(foreground)));
+  scene.style.setProperty("--scene-midground-opacity", String(clamp(midground)));
+  scene.style.setProperty("--scene-background-opacity", String(clamp(background)));
+}
+
+function updateSceneCamera(t) {
+  const camera = getCameraState(getActiveChapter().id, t);
+  setCamera(camera.x, camera.y, camera.scale, reducedMotion ? 0 : camera.rotation);
+  setSceneOpacity(camera.opacity);
+  setFocusDepth(camera.foreground, camera.midground, camera.background);
 }
 
 function getActiveGeneration() { return generations[activeGeneration]; }
@@ -1162,6 +1330,7 @@ function renderChapter() {
   $("acceptanceText").textContent = chapter.acceptance;
   $("sceneSvgTitle").textContent = `${generation.title} · ${chapter.title}`;
   $("sceneContent").innerHTML = chapter.markup;
+  cacheSceneDepthNodes();
   hideDirectorSummary();
   $("issueCount").textContent = `${chapter.issues.length} 个难点`;
 
@@ -1223,6 +1392,7 @@ function setProgress(value) {
   $("timelineValue").textContent = `${Math.round(progress)}%`;
   const t = progress / 100;
   getActiveChapter().animate(t);
+  updateSceneCamera(t);
   updateStatus(t);
 }
 

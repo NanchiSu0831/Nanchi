@@ -142,11 +142,13 @@
                 <filter id="sceneGlow"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
               </defs>
               <rect width="940" height="540" fill="url(#sceneGrid)" />
-              <g id="sceneContent"></g>
-              <g id="hotspotRing" class="hotspot-ring" opacity="0" pointer-events="none">
-                <circle id="ringOuter" r="58" />
-                <circle id="ringInner" r="34" />
-                <path id="ringCross" d="M-12 0H12M0-12V12" />
+              <g id="cameraLayer">
+                <g id="sceneContent"></g>
+                <g id="hotspotRing" class="hotspot-ring" opacity="0" pointer-events="none">
+                  <circle id="ringOuter" r="58" />
+                  <circle id="ringInner" r="34" />
+                  <path id="ringCross" d="M-12 0H12M0-12V12" />
+                </g>
               </g>
             </svg>
             <div class="scene-status"><span id="sceneStatusDot"></span><span id="sceneStatus">准备演示</span></div>
