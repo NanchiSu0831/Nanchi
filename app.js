@@ -164,10 +164,13 @@ const sceneLibrary = {
       { icon: "🧠", category: "软件", title: "插上后立即认识新模块", why: "系统必须知道模块自由度、重量、质心、限位、传感器与可用技能。", solution: "每个模块存储数字身份证与能力描述，连接后自动校验版本、加载模型并执行安全校准。", x: 704, y: 170, time: 94 }
     ],
     markup: `
-      <line x1="54" y1="434" x2="886" y2="434" class="svg-floor" />
-      <text x="58" y="72" class="svg-muted-text">ROBOT BODY / WRIST TOOL CHANGER</text>
-      ${renderFutureAerialCarrier({ id: "p1FutureAerial", x: 724, y: 78, scale: .78 })}
-      <g id="p1Body">
+      <g data-depth="background">
+        <line x1="54" y1="434" x2="886" y2="434" class="svg-floor" />
+        <text x="58" y="72" class="svg-muted-text">ROBOT BODY / WRIST TOOL CHANGER</text>
+        <ellipse cx="456" cy="421" rx="318" ry="15" class="svg-contact-shadow" />
+        ${renderFutureAerialCarrier({ id: "p1FutureAerial", x: 748, y: 66, scale: .58 })}
+      </g>
+      <g id="p1Body" data-depth="midground">
         <rect x="122" y="188" width="210" height="226" rx="48" class="svg-metal" />
         <path d="M148 239h158M228 204v178" class="svg-detail" opacity=".35" />
         ${renderRobotHead({ id: "p1Head", x: 174, y: 94, scale: .9, connectorId: "phase1-head-neck" })}
@@ -182,32 +185,35 @@ const sceneLibrary = {
           ${renderMechanicalJoint({ x: 620, y: 229, radius: 23, type: "wrist", connectorId: "phase1-wrist-tool" })}
         </g>
       </g>
-      <g id="p1Tool" transform="translate(0 0)">
+      <g id="p1Tool" data-depth="foreground" transform="translate(0 0)">
         ${renderDexterousHand({ id: "p1DexterousHand", x: 674, y: 230, scale: .72, connectorId: "phase1-wrist-tool" })}
       </g>
-      <g id="p1CaptureField" opacity="0" transform="translate(620 229)">
+      <g id="p1CaptureField" data-depth="foreground" opacity="0" transform="translate(620 229)">
         <circle r="52" class="svg-magnetic-field" /><circle r="37" class="svg-magnetic-field" />
       </g>
-      <g id="p1Alignment" opacity="0">
+      <g id="p1Alignment" data-depth="foreground" opacity="0">
         <path d="M639 213l17 16-17 16" class="svg-alignment-key" />
         <path d="M650 218h16M650 240h16" class="svg-alignment-key" opacity=".55" />
       </g>
-      <g id="p1LockRing" opacity="0" transform="translate(620 229)">
+      <g id="p1LockRing" data-depth="foreground" opacity="0" transform="translate(620 229)">
         <circle r="31" class="svg-lock-ring" /><path d="M-18-22h11M18-22h-11M-18 22h11M18 22h-11" class="svg-lock-tab" />
       </g>
-      <g id="p1LockPins" opacity="0" transform="translate(620 229)">
+      <g id="p1LockPins" data-depth="foreground" opacity="0" transform="translate(620 229)">
         <circle cx="-20" cy="0" r="4" class="svg-status-led" /><circle cx="20" cy="0" r="4" class="svg-status-led" />
       </g>
-      <g id="p1Safety" opacity="0"><path d="M590 163h60l-10 18h-40z" class="svg-safety-line" /><text x="587" y="153" class="svg-ui-micro">SAFE LOCK</text></g>
-      <g id="p1Signal" opacity="0">
-        <path d="M650 172C692 124 751 127 797 174" class="svg-cable" />
-        <text x="674" y="117" class="svg-ui-micro">POWER</text><text x="727" y="117" class="svg-ui-micro">DATA</text><text x="774" y="117" class="svg-ui-micro">ID</text>
+      <g id="p1Safety" data-depth="foreground" opacity="0"><path d="M590 163h60l-10 18h-40z" class="svg-safety-line" /><text x="587" y="153" class="svg-ui-micro">SAFE LOCK</text></g>
+      <g id="p1Signal" data-depth="foreground" opacity="0">
+        <rect x="694" y="88" width="170" height="113" rx="16" class="svg-technical-card" />
+        <text x="712" y="111" class="svg-ui-title">INTERFACE STATUS</text>
+        <text x="731" y="135" class="svg-ui-micro">POWER</text><text x="731" y="157" class="svg-ui-micro">DATA</text>
+        <text x="731" y="179" class="svg-ui-micro">SAFETY / ID</text>
+        <path d="M710 130h15M710 152h15" class="svg-data-line" /><path d="M710 174h15" class="svg-safety-line" />
       </g>
-      <g id="p1PowerChannel" opacity="0"><path d="M646 188h44" class="svg-power-line" /><circle cx="695" cy="188" r="4" class="svg-status-led" /></g>
-      <g id="p1DataChannel" opacity="0"><path d="M650 204h52" class="svg-data-line" /><circle cx="707" cy="204" r="4" class="svg-status-led" /></g>
-      <g id="p1IdentityChannel" opacity="0"><path d="M651 220h60" class="svg-safety-line" /><circle cx="716" cy="220" r="4" class="svg-status-led" /></g>
-      <g id="p1SelfCheck" opacity="0"><path d="M346 184h28l9 9 15-18" class="svg-detail" /><text x="342" y="165" class="svg-ui-micro">WRIST CHECK</text></g>
-      <g id="p1Lock" opacity="0"><path d="M596 189l22-20 22 20" class="svg-detail"/><path d="M602 189v18h34v-18" class="svg-detail"/></g>
+      <g id="p1PowerChannel" data-depth="foreground" opacity="0"><path d="M725 130h104" class="svg-power-line" /><circle cx="839" cy="130" r="4" class="svg-status-led" data-channel="power" /></g>
+      <g id="p1DataChannel" data-depth="foreground" opacity="0"><path d="M725 152h104" class="svg-data-line" /><circle cx="839" cy="152" r="4" class="svg-status-led" data-channel="data" /></g>
+      <g id="p1IdentityChannel" data-depth="foreground" opacity="0"><path d="M725 174h45" class="svg-safety-line" /><path d="M776 174h53" class="svg-id-line" /><circle cx="839" cy="174" r="4" class="svg-status-led" data-channel="id" /></g>
+      <g id="p1SelfCheck" data-depth="foreground" opacity="0"><path d="M346 184h28l9 9 15-18" class="svg-detail" /><text x="342" y="165" class="svg-ui-micro">WRIST CHECK</text></g>
+      <g id="p1Lock" data-depth="foreground" opacity="0"><path d="M596 189l22-20 22 20" class="svg-detail"/><path d="M602 189v18h34v-18" class="svg-detail"/></g>
     `,
     animate(t) {
       const approach = phase(t, .1, .25);
@@ -258,16 +264,20 @@ const sceneLibrary = {
       { icon: "🛑", category: "安全", title: "迁移过程中禁止误动作", why: "锁止未完成、零点未知或载体未稳定时，任何关节动作都可能造成碰撞。", solution: "采用独立安全总线、受控上电状态机与双确认机制；未通过校验时只允许低功率自检。", x: 540, y: 185, time: 62 }
     ],
     markup: `
-      <line x1="48" y1="438" x2="892" y2="438" class="svg-floor" />
-      <text x="58" y="70" class="svg-muted-text">DESKTOP BASE → MOBILE ROBOT BASE</text>
-      ${renderFutureAerialCarrier({ id: "p2FutureAerial", x: 730, y: 116, scale: .7, label: "FUTURE CARRIER" })}
-      <g id="p2Desk">
+      <g data-depth="background">
+        <line x1="48" y1="438" x2="892" y2="438" class="svg-floor" />
+        <text x="58" y="70" class="svg-muted-text">DESKTOP BASE → MOBILE ROBOT BASE</text>
+        <path d="M300 350C430 309 561 309 673 350" class="svg-dashed" opacity=".46" />
+        <ellipse cx="193" cy="429" rx="141" ry="13" class="svg-contact-shadow" /><ellipse cx="770" cy="429" rx="119" ry="14" class="svg-contact-shadow" />
+        ${renderFutureAerialCarrier({ id: "p2FutureAerial", x: 748, y: 106, scale: .56, label: "FUTURE CARRIER" })}
+      </g>
+      <g id="p2Desk" data-depth="midground">
         <rect x="64" y="360" width="260" height="72" rx="20" class="svg-metal" />
         <rect x="106" y="300" width="174" height="60" rx="18" class="svg-metal-soft" />
         <text x="149" y="337" class="svg-muted-text">DESKTOP</text>
         ${renderMechanicalJoint({ x: 194, y: 292, radius: 32, type: "shoulder", connectorId: "desktop-arm-shoulder" })}
       </g>
-      <g id="p2Arm">
+      <g id="p2Arm" data-depth="foreground">
         ${renderMechanicalJoint({ x: 194, y: 292, radius: 34, type: "shoulder", connectorId: "desktop-arm-shoulder" })}
         <g id="p2UpperLink">
           <rect x="194" y="274" width="153" height="36" rx="17" transform="rotate(-28.5 194 292)" class="svg-metal" />
@@ -284,25 +294,25 @@ const sceneLibrary = {
           </g>
         </g>
       </g>
-      <g id="p2FoldGuide" opacity="0"><path d="M212 184h132M290 160v93" class="svg-dashed" /><text x="194" y="145" class="svg-ui-micro">SAFE FOLD</text></g>
-      <g id="p2DeskRelease" opacity="0"><circle cx="194" cy="292" r="48" class="svg-lock-ring" /><text x="139" y="255" class="svg-ui-micro">RELEASED</text></g>
-      <g id="p2Mobile">
+      <g id="p2FoldGuide" data-depth="foreground" opacity="0"><path d="M212 184h132M290 160v93" class="svg-dashed" /><text x="194" y="145" class="svg-ui-micro">SAFE FOLD</text></g>
+      <g id="p2DeskRelease" data-depth="foreground" opacity="0"><circle cx="194" cy="292" r="48" class="svg-lock-ring" /><text x="139" y="255" class="svg-ui-micro">RELEASED</text></g>
+      <g id="p2Mobile" data-depth="midground">
         <rect x="674" y="340" width="192" height="90" rx="27" class="svg-metal" />
         <circle cx="714" cy="432" r="22" class="svg-metal-soft"/><circle cx="824" cy="432" r="22" class="svg-metal-soft"/>
         <rect x="716" y="235" width="108" height="107" rx="30" class="svg-metal" />
         <path d="M736 273h68M770 247v79" class="svg-detail" opacity=".35" />
         ${renderMechanicalJoint({ x: 705, y: 278, radius: 30, type: "shoulder", connectorId: "mobile-arm-shoulder" })}
       </g>
-      <g id="p2Data" opacity="0">
-        <path d="M588 116h246" class="svg-cable"/><text x="603" y="97" class="svg-label">LOAD MASS · INERTIA · SKILLS · LIMITS</text>
+      <g id="p2Data" data-depth="foreground" opacity="0">
+        <path d="M588 116h246" class="svg-calibration-line"/><text x="603" y="97" class="svg-label">FRAME · MASS · INERTIA · SKILLS</text>
       </g>
-      <g id="p2Frame" opacity="0">
+      <g id="p2Frame" data-depth="foreground" opacity="0">
         <path d="M680 252h78M705 226v80" class="svg-danger" />
         <text x="736" y="222" class="svg-muted-text">AUTO CALIBRATION</text>
       </g>
-      <g id="p2Capture" opacity="0"><circle cx="705" cy="278" r="47" class="svg-magnetic-field" /><path d="M681 278h48M705 254v48" class="svg-alignment-key" /></g>
-      <g id="p2MobileLock" opacity="0"><circle cx="705" cy="278" r="39" class="svg-lock-ring" /><circle cx="731" cy="278" r="5" class="svg-status-led" /><text x="735" y="247" class="svg-ui-micro">TORQUE LOCK</text></g>
-      <g id="p2Model" opacity="0"><rect x="636" y="118" width="228" height="74" rx="13" class="svg-metal-soft" /><text x="654" y="142" class="svg-ui-title">MODEL RELOAD</text><text x="654" y="164" class="svg-ui-copy">FRAME · MASS · CoG · INERTIA</text><path d="M654 177h183" class="svg-data-line" /></g>
+      <g id="p2Capture" data-depth="foreground" opacity="0"><circle cx="705" cy="278" r="47" class="svg-magnetic-field" /><path d="M681 278h48M705 254v48" class="svg-alignment-key" /></g>
+      <g id="p2MobileLock" data-depth="foreground" opacity="0"><circle cx="705" cy="278" r="39" class="svg-lock-ring" /><circle cx="731" cy="278" r="5" class="svg-status-led" data-channel="safety" /><text x="735" y="247" class="svg-ui-micro">TORQUE LOCK</text></g>
+      <g id="p2Model" data-depth="foreground" opacity="0"><rect x="636" y="118" width="228" height="74" rx="13" class="svg-technical-card" /><text x="654" y="142" class="svg-ui-title">MODEL RELOAD</text><text x="654" y="164" class="svg-ui-copy">FRAME · MASS · CoG · INERTIA</text><path d="M654 177h183" class="svg-calibration-line" /></g>
     `,
     animate(t) {
       const fold = phase(t, .12, .28);
@@ -547,9 +557,13 @@ function createToolEcosystemChapter() {
       { icon: "🧼", category: "可靠性", title: "接口磨损与污染", why: "重复换装会带来触点磨损、灰尘、液体和异物，从而影响供电、数据与锁止。", solution: "监测插拔次数、接触电阻和锁止状态；在异常时提示清洁、维护或禁止带载连接。", x: 763, y: 353, time: 58 }
     ],
     markup: `
-      <line x1="46" y1="450" x2="894" y2="450" class="svg-floor" />
-      <text x="58" y="68" class="svg-muted-text">TOOL ECOSYSTEM · GRIPPER → RACK → DEXTEROUS HAND → KEYBOARD</text>
-      <g id="g1EcoWorkcell">
+      <g data-depth="background">
+        <line x1="46" y1="450" x2="894" y2="450" class="svg-floor" />
+        <text x="58" y="68" class="svg-muted-text">TOOL ECOSYSTEM · GRIPPER → RACK → DEXTEROUS HAND → KEYBOARD</text>
+        <ellipse cx="344" cy="431" rx="273" ry="15" class="svg-contact-shadow" />
+        <ellipse cx="777" cy="420" rx="99" ry="12" class="svg-contact-shadow" />
+      </g>
+      <g id="g1EcoWorkcell" data-depth="background">
         <rect x="62" y="354" width="430" height="76" rx="23" class="svg-metal" />
         <rect x="96" y="310" width="122" height="43" rx="11" class="svg-metal-soft" />
         <path d="M115 325h84M115 339h61" class="svg-detail" opacity=".35" />
@@ -557,16 +571,16 @@ function createToolEcosystemChapter() {
         <path d="M362 338h85" class="svg-detail" opacity=".32" />
         <text x="116" y="400" class="svg-muted-text">WORKSTATION</text>
       </g>
-      <g id="g1EcoKeyboard">
+      <g id="g1EcoKeyboard" data-depth="background">
         <rect x="265" y="370" width="160" height="38" rx="9" class="svg-metal-soft" />
         <path d="M280 383h130M280 395h130M300 372v34M324 372v34M348 372v34M372 372v34M396 372v34" class="svg-detail" opacity=".38" />
         <text x="287" y="429" class="svg-muted-text">INPUT PANEL</text>
       </g>
-      <g id="g1EcoObject">
+      <g id="g1EcoObject" data-depth="foreground">
         <rect x="472" y="312" width="44" height="44" rx="8" class="svg-accent-stroke" />
         <circle cx="494" cy="334" r="7" class="svg-accent" />
       </g>
-      <g id="g1EcoArm">
+      <g id="g1EcoArm" data-depth="midground">
         <rect x="138" y="306" width="105" height="46" rx="18" class="svg-metal" />
         ${renderMechanicalJoint({ x: 243, y: 312, radius: 30, type: "shoulder", connectorId: "desktop-arm-shoulder" })}
         <rect x="255" y="244" width="135" height="37" rx="17" transform="rotate(-28 255 244)" class="svg-metal" />
@@ -576,46 +590,47 @@ function createToolEcosystemChapter() {
         ${renderMechanicalJoint({ x: 493, y: 260, radius: 20, type: "wrist", connectorId: "phase1-wrist-tool" })}
         <path d="M250 291C301 266 365 256 474 256" class="svg-cable" />
       </g>
-      <g id="g1EcoGripper">
+      <g id="g1EcoGripper" data-depth="foreground">
         <circle cx="520" cy="272" r="20" class="svg-accent-stroke" />
         <path d="M537 262l31-14M539 272l37 2M537 282l29 16" class="svg-detail" stroke-width="7" />
         <circle cx="553" cy="252" r="4" class="svg-joint" /><circle cx="560" cy="275" r="4" class="svg-joint" /><circle cx="551" cy="296" r="4" class="svg-joint" />
       </g>
-      <g id="g1EcoRack">
+      <g id="g1EcoRack" data-depth="midground">
         <rect x="680" y="126" width="194" height="288" rx="22" class="svg-metal-soft" />
         <path d="M680 216h194M680 310h194" class="svg-detail" opacity=".32" />
         <rect x="704" y="144" width="146" height="51" rx="13" class="svg-metal" />
         <rect x="704" y="237" width="146" height="51" rx="13" class="svg-metal" />
         <rect x="704" y="330" width="146" height="51" rx="13" class="svg-metal" />
+        <path d="M716 151h122M716 244h122M716 337h122" class="svg-material-highlight" />
         <text x="704" y="404" class="svg-ui-micro" textLength="146" lengthAdjust="spacingAndGlyphs">TOOL CHANGE STATION</text>
         <text x="787" y="178" class="svg-ui-micro">HAND</text>
         <text x="787" y="271" class="svg-ui-micro">GRIPPER</text>
         <text x="775" y="364" class="svg-ui-micro" textLength="66" lengthAdjust="spacingAndGlyphs">AERIAL TOOL</text>
       </g>
-      <g id="g1EcoRackGripper" opacity="0">
+      <g id="g1EcoRackGripper" data-depth="foreground" opacity="0">
         <circle cx="733" cy="263" r="17" class="svg-accent-stroke" />
         <path d="M748 255l25-10M750 263l29 1M748 272l23 12" class="svg-detail" stroke-width="5" />
       </g>
-      <g id="g1EcoRackLatch" opacity="0">
+      <g id="g1EcoRackLatch" data-depth="foreground" opacity="0">
         <path d="M709 246h20l8 9 14-18M709 276h20l8-9 14 18" class="svg-safety-line" />
         <circle cx="766" cy="263" r="5" class="svg-status-led" />
       </g>
-      <g id="g1EcoSpecialTool">
+      <g id="g1EcoSpecialTool" data-depth="midground">
         <circle cx="733" cy="356" r="17" class="svg-accent-stroke" />
         <rect x="748" y="343" width="26" height="20" rx="7" class="svg-metal" /><circle cx="763" cy="353" r="5" class="svg-sensor-window" />
         <path d="M774 348h10M774 358h10M755 366l22 12" class="svg-detail" stroke-width="4" />
       </g>
-      ${renderDexterousHand({ id: "g1EcoHand", x: 735, y: 170, scale: .32, direction: -1, connectorId: "phase1-wrist-tool" })}
-      <g id="g1EcoHandCapture" opacity="0"><circle cx="677" cy="260" r="34" class="svg-magnetic-field" /><path d="M663 246l14 14-14 14" class="svg-alignment-key" /></g>
-      <g id="g1EcoHandLock" opacity="0"><circle cx="677" cy="260" r="25" class="svg-lock-ring" /><circle cx="697" cy="260" r="4" class="svg-status-led" /></g>
-      <g id="g1EcoCalibration" opacity="0">
-        <rect x="80" y="98" width="246" height="104" rx="18" class="svg-metal" />
+      <g data-depth="foreground">${renderDexterousHand({ id: "g1EcoHand", x: 735, y: 170, scale: .32, direction: -1, connectorId: "phase1-wrist-tool" })}</g>
+      <g id="g1EcoHandCapture" data-depth="foreground" opacity="0"><circle cx="677" cy="260" r="34" class="svg-magnetic-field" /><path d="M663 246l14 14-14 14" class="svg-alignment-key" /></g>
+      <g id="g1EcoHandLock" data-depth="foreground" opacity="0"><circle cx="677" cy="260" r="25" class="svg-lock-ring" /><circle cx="697" cy="260" r="4" class="svg-status-led" data-channel="safety" /></g>
+      <g id="g1EcoCalibration" data-depth="foreground" opacity="0">
+        <rect x="80" y="98" width="246" height="104" rx="18" class="svg-technical-card" />
         <text x="102" y="127" class="svg-ui-title" textLength="160" lengthAdjust="spacingAndGlyphs">AUTO CALIBRATION</text>
         <text x="102" y="153" class="svg-ui-copy" textLength="186" lengthAdjust="spacingAndGlyphs">TCP · MASS · LIMITS · PERMIT</text>
-        <path d="M102 171h194" class="svg-cable" />
+        <path d="M102 171h194" class="svg-calibration-line" />
         <text x="102" y="193" class="svg-ui-copy" textLength="190" lengthAdjust="spacingAndGlyphs">SKILL: KEYBOARD INPUT · READY</text>
       </g>
-      <g id="g1EcoKeyPress" opacity="0">
+      <g id="g1EcoKeyPress" data-depth="foreground" opacity="0">
         <rect x="302" y="374" width="16" height="11" rx="3" class="svg-key-active" /><rect x="348" y="387" width="16" height="11" rx="3" class="svg-key-active" /><rect x="394" y="374" width="16" height="11" rx="3" class="svg-key-active" />
       </g>
     `,
@@ -679,9 +694,12 @@ function createDispatchChapter() {
       { icon: "📍", category: "状态", title: "模块位置与可用性", why: "系统若不知道工具实际在哪个载体、是否锁止或是否被维护，就可能给出错误分配。", solution: "通过接口身份、锁止传感器、载体定位和健康心跳持续更新模块数字台账。", x: 174, y: 242, time: 38 }
     ],
     markup: `
-      <line x1="46" y1="450" x2="894" y2="450" class="svg-floor" />
-      <text x="58" y="68" class="svg-muted-text">MODULE OS · DESKTOP ARM-A + MOBILE ARM-B · SAFE TASK ORCHESTRATION</text>
-      <g id="g1DispatchDesktop">
+      <g data-depth="background">
+        <line x1="46" y1="450" x2="894" y2="450" class="svg-floor" />
+        <text x="58" y="68" class="svg-muted-text">MODULE OS · DESKTOP ARM-A + MOBILE ARM-B · SAFE TASK ORCHESTRATION</text>
+        <ellipse cx="173" cy="426" rx="126" ry="14" class="svg-contact-shadow" /><ellipse cx="759" cy="426" rx="121" ry="14" class="svg-contact-shadow" />
+      </g>
+      <g id="g1DispatchDesktop" data-depth="midground">
         <rect x="54" y="224" width="246" height="199" rx="23" class="svg-metal-soft" opacity=".72" />
         <text x="76" y="202" class="svg-ui-title" textLength="172" lengthAdjust="spacingAndGlyphs">ARM-A · DESKTOP STATION</text>
         <text x="76" y="218" class="svg-ui-micro" textLength="174" lengthAdjust="spacingAndGlyphs">HAND-A · KEEP DOCUMENT INPUT</text>
@@ -700,7 +718,7 @@ function createDispatchChapter() {
         <g id="g1DispatchDesktopKeys" opacity="0"><rect x="118" y="356" width="12" height="8" rx="2" class="svg-key-active" /><rect x="151" y="368" width="12" height="8" rx="2" class="svg-key-active" /><rect x="184" y="356" width="12" height="8" rx="2" class="svg-key-active" /></g>
         <g id="g1DispatchDesktopBusy" opacity="0"><rect x="78" y="278" width="126" height="20" rx="8" class="svg-metal" /><text x="90" y="292" class="svg-ui-micro">KEEP CURRENT TASK</text></g>
       </g>
-      <g id="g1DispatchMobile">
+      <g id="g1DispatchMobile" data-depth="midground">
         <rect x="644" y="224" width="232" height="199" rx="23" class="svg-metal-soft" opacity=".72" />
         <text x="665" y="202" class="svg-ui-title" textLength="166" lengthAdjust="spacingAndGlyphs">ARM-B · MOBILE CARRIER</text>
         <text x="665" y="218" class="svg-ui-micro" textLength="158" lengthAdjust="spacingAndGlyphs">TOOL-B · KITCHEN PICK ZONE</text>
@@ -716,41 +734,42 @@ function createDispatchChapter() {
         <g id="g1DispatchMobileCandidate" opacity="0"><rect x="664" y="278" width="138" height="20" rx="8" class="svg-accent-stroke" /><text x="676" y="292" class="svg-ui-micro">CANDIDATE: TOOL-B</text></g>
         <g id="g1DispatchSelectedNode" opacity="0"><circle cx="697" cy="301" r="39" class="svg-selection-ring" /><text x="715" y="324" class="svg-ui-micro">SELECTED</text></g>
       </g>
-      <g id="g1DispatchObject">
+      <g id="g1DispatchObject" data-depth="foreground">
         <rect x="845" y="254" width="32" height="33" rx="6" class="svg-accent-stroke" />
         <circle cx="861" cy="270" r="5" class="svg-accent" />
       </g>
-      <g id="g1DispatchPanel">
-        <rect x="321" y="106" width="298" height="302" rx="24" class="svg-metal-soft" />
+      <g id="g1DispatchPanel" data-depth="foreground">
+        <rect x="321" y="106" width="298" height="302" rx="24" class="svg-technical-card" />
         <rect x="342" y="126" width="256" height="40" rx="11" class="svg-metal" />
         <text x="366" y="152" class="svg-ui-title" textLength="204" lengthAdjust="spacingAndGlyphs">TASK ROUTER · DECISION TRACE</text>
+        <path d="M343 172h254" class="svg-material-highlight" />
         <g id="g1DispatchIdle"><text x="378" y="197" class="svg-ui-copy" textLength="182" lengthAdjust="spacingAndGlyphs">WAITING FOR A NEW TASK</text><path d="M376 211h188" class="svg-dashed" /></g>
         <rect x="342" y="378" width="256" height="19" rx="7" class="svg-metal" />
         <text x="359" y="392" class="svg-ui-micro" textLength="220" lengthAdjust="spacingAndGlyphs">SAFETY ORDER: E-STOP → CARRIER → TASK</text>
       </g>
-      <g id="g1DispatchQueue" opacity="0">
+      <g id="g1DispatchQueue" data-depth="foreground" opacity="0">
         <rect x="342" y="178" width="256" height="48" rx="10" class="svg-accent-stroke" />
         <text x="359" y="198" class="svg-ui-title" textLength="180" lengthAdjust="spacingAndGlyphs">NEW TASK · KITCHEN PICK</text>
         <text x="359" y="215" class="svg-ui-micro" textLength="198" lengthAdjust="spacingAndGlyphs">NEED: TOOL-B · PAYLOAD &lt; 1.2 KG</text>
       </g>
-      <g id="g1DispatchCheckPosition" opacity="0"><rect x="342" y="236" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="250" r="5" class="svg-status-led" /><text x="374" y="254" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">01 POSITION → ARM-B / KITCHEN ZONE</text></g>
-      <g id="g1DispatchCheckSkill" opacity="0"><rect x="342" y="270" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="284" r="5" class="svg-status-led" /><text x="374" y="288" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">02 TOOL + SKILL → TOOL-B / PICK-01</text></g>
-      <g id="g1DispatchCheckLoad" opacity="0"><rect x="342" y="304" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="318" r="5" class="svg-status-led" /><text x="374" y="322" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">03 LOAD + SAFETY → PERMIT PASS</text></g>
-      <g id="g1DispatchAssignment" opacity="0">
+      <g id="g1DispatchCheckPosition" data-depth="foreground" opacity="0"><rect x="342" y="236" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="250" r="5" class="svg-status-led" data-channel="data" /><text x="374" y="254" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">01 POSITION → ARM-B / KITCHEN ZONE</text></g>
+      <g id="g1DispatchCheckSkill" data-depth="foreground" opacity="0"><rect x="342" y="270" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="284" r="5" class="svg-status-led" data-channel="id" /><text x="374" y="288" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">02 TOOL + SKILL → TOOL-B / PICK-01</text></g>
+      <g id="g1DispatchCheckLoad" data-depth="foreground" opacity="0"><rect x="342" y="304" width="256" height="27" rx="8" class="svg-metal" /><circle cx="359" cy="318" r="5" class="svg-status-led" data-channel="safety" /><text x="374" y="322" class="svg-ui-copy" textLength="200" lengthAdjust="spacingAndGlyphs">03 LOAD + SAFETY → PERMIT PASS</text></g>
+      <g id="g1DispatchAssignment" data-depth="foreground" opacity="0">
         <rect x="342" y="342" width="256" height="27" rx="8" class="svg-accent-stroke" />
         <text x="368" y="360" class="svg-ui-title" textLength="204" lengthAdjust="spacingAndGlyphs">ROUTE → ARM-B / TOOL-B</text>
         <path d="M598 354C630 351 660 333 684 309" class="svg-cable" />
       </g>
-      <g id="g1DispatchPacket" opacity="0"><circle cx="612" cy="350" r="7" class="svg-data-packet" /><circle cx="630" cy="344" r="5" class="svg-data-packet" /><circle cx="645" cy="338" r="3.5" class="svg-data-packet" /></g>
-      <g id="g1DispatchSync" opacity="0">
+      <g id="g1DispatchPacket" data-depth="foreground" opacity="0"><circle cx="612" cy="350" r="7" class="svg-data-packet" /><circle cx="630" cy="344" r="5" class="svg-data-packet" /><circle cx="645" cy="338" r="3.5" class="svg-data-packet" /><text x="605" y="375" class="svg-ui-micro">TASK PACKET</text></g>
+      <g id="g1DispatchSync" data-depth="foreground" opacity="0">
         <path d="M321 336C305 332 296 322 285 306M619 336C642 331 659 319 678 304" class="svg-cable" />
       </g>
-      <g id="g1DispatchStateStrip" opacity="0">
+      <g id="g1DispatchStateStrip" data-depth="foreground" opacity="0">
         <rect x="342" y="342" width="256" height="27" rx="8" class="svg-accent-stroke" />
         <circle cx="360" cy="355" r="5" class="svg-status-led" />
         <text x="374" y="360" class="svg-ui-title" textLength="198" lengthAdjust="spacingAndGlyphs">ARM-B CONFIRMED · EXECUTING</text>
       </g>
-      <g id="g1DispatchDrone">
+      <g id="g1DispatchDrone" data-depth="background">
         <rect x="706" y="130" width="158" height="64" rx="16" class="svg-metal-soft" />
         <path d="M737 159l-19-11M772 159l20-11M737 171l-19 11M772 171l20 11" class="svg-detail" stroke-width="4" opacity=".5" />
         <rect x="739" y="153" width="31" height="23" rx="8" class="svg-metal" opacity=".6" />
@@ -1218,9 +1237,10 @@ function cacheSceneDepthNodes() {
 function setFocusDepth(foreground = 1, midground = 1, background = 1) {
   const scene = $("sceneContent");
   if (!scene) return;
-  scene.style.setProperty("--scene-foreground-opacity", String(clamp(foreground)));
-  scene.style.setProperty("--scene-midground-opacity", String(clamp(midground)));
-  scene.style.setProperty("--scene-background-opacity", String(clamp(background)));
+  scene.style.setProperty("--scene-foreground-depth", String(.78 + clamp(foreground) * .22));
+  scene.style.setProperty("--scene-midground-depth", String(.7 + clamp(midground) * .3));
+  scene.style.setProperty("--scene-background-depth", String(.55 + clamp(background) * .45));
+  scene.style.setProperty("--scene-background-saturation", String(.65 + clamp(background) * .35));
 }
 
 function updateSceneCamera(t) {

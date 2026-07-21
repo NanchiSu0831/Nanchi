@@ -153,9 +153,9 @@ svg { max-width: 100%; }
 .scene-canvas { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 21px; background: linear-gradient(160deg, color-mix(in srgb, var(--panel-solid) 88%, var(--accent-soft)), var(--bg-2)); }
 .scene-canvas svg { display: block; width: 100%; height: auto; min-height: 360px; }
 #cameraLayer { transform-origin: 0 0; }
-#sceneContent [data-depth="background"] { opacity: var(--scene-background-opacity, 1); }
-#sceneContent [data-depth="midground"] { opacity: var(--scene-midground-opacity, 1); }
-#sceneContent [data-depth="foreground"] { opacity: var(--scene-foreground-opacity, 1); }
+#sceneContent [data-depth="background"] { filter: brightness(var(--scene-background-depth, 1)) saturate(var(--scene-background-saturation, 1)); }
+#sceneContent [data-depth="midground"] { filter: brightness(var(--scene-midground-depth, 1)) saturate(var(--scene-midground-saturation, 1)); }
+#sceneContent [data-depth="foreground"] { filter: brightness(var(--scene-foreground-depth, 1)) saturate(var(--scene-foreground-saturation, 1)); }
 .grid-line { fill: none; stroke: var(--line); stroke-width: 1; }
 .scene-status { position: absolute; right: 14px; top: 14px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--panel-solid) 86%, transparent); color: var(--muted); font-size: .76rem; backdrop-filter: blur(10px); }
 .scene-status span:first-child { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 12px var(--success); }
