@@ -560,7 +560,7 @@ function createToolEcosystemChapter() {
       { icon: "📐", category: "标定", title: "工具中心点自动标定", why: "工具更换后末端坐标 TCP、接触方向和相机外参都会变化，旧轨迹不能直接复用。", solution: "模块身份证提供标称 TCP；通过定位销基准、视觉靶和受控探测完成自动校正。", x: 202, y: 150, time: 72 },
       { icon: "⚖️", category: "载荷", title: "工具重量与负载限制", why: "不同工具会改变手臂的质量、质心、可达范围和加速度上限。", solution: "连接时读取重量、惯量、最大力矩和姿态限制，并将其写入运动规划约束。", x: 202, y: 170, time: 68 },
       { icon: "🧠", category: "软件", title: "技能自动加载", why: "夹爪搬运、灵巧手输入和专用工具操作需要不同的控制策略与失败恢复逻辑。", solution: "按经过认证的模块版本匹配技能包、参数模板和自检流程。", x: 202, y: 190, time: 78 },
-      { icon: "🛡️", category: "安全", title: "工具安全权限", why: "安装成功不等于可以执行高力、高速或人员附近的操作。", solution: "系统依据工具类型、载体状态、任务区域和操作等级逐级开放权限。", x: 677, y: 260, time: 84 },
+      { icon: "🛡️", category: "安全", title: "工具安全权限", why: "安装成功不等于可以执行高力、高速或人员附近的操作。", solution: "系统依据工具类型、载体状态、任务区域和操作等级逐级开放权限。", x: 680, y: 268, time: 84 },
       { icon: "🧰", category: "定位", title: "工具架定位", why: "工具架与腕部接口必须具备重复定位基准，才能保证卸载和取用可靠。", solution: "工具架使用锥面、视觉标记和到位传感器确认工具停放与取用位置。", x: 733, y: 263, time: 48 },
       { icon: "🧼", category: "可靠性", title: "接口磨损与污染", why: "重复换装会带来触点磨损、灰尘、液体和异物，从而影响供电、数据与锁止。", solution: "监测插拔次数、接触电阻和锁止状态；在异常时提示清洁、维护或禁止带载连接。", x: 763, y: 353, time: 58 }
     ],
@@ -599,9 +599,9 @@ function createToolEcosystemChapter() {
         <path d="M250 291C301 266 365 256 474 256" class="svg-cable" />
       </g>
       <g id="g1EcoGripper" data-depth="foreground">
-        <circle cx="520" cy="272" r="20" class="svg-accent-stroke" />
-        <path d="M537 262l31-14M539 272l37 2M537 282l29 16" class="svg-detail" stroke-width="7" />
-        <circle cx="553" cy="252" r="4" class="svg-joint" /><circle cx="560" cy="275" r="4" class="svg-joint" /><circle cx="551" cy="296" r="4" class="svg-joint" />
+        <circle cx="0" cy="0" r="20" class="svg-accent-stroke" />
+        <path d="M17-10l31-14M19 0l37 2M17 10l29 16" class="svg-detail" stroke-width="7" />
+        <circle cx="33" cy="-20" r="4" class="svg-joint" /><circle cx="40" cy="3" r="4" class="svg-joint" /><circle cx="31" cy="24" r="4" class="svg-joint" />
       </g>
       <g id="g1EcoRack" data-depth="midground">
         <rect x="680" y="126" width="194" height="288" rx="22" class="svg-metal-soft" />
@@ -629,8 +629,8 @@ function createToolEcosystemChapter() {
         <path d="M774 348h10M774 358h10M755 366l22 12" class="svg-detail" stroke-width="4" />
       </g>
       <g data-depth="foreground">${renderDexterousHand({ id: "g1EcoHand", x: 735, y: 170, scale: .32, direction: -1, connectorId: "phase1-wrist-tool" })}</g>
-      <g id="g1EcoHandCapture" data-depth="foreground" opacity="0"><circle cx="677" cy="260" r="34" class="svg-magnetic-field" /><path d="M663 246l14 14-14 14" class="svg-alignment-key" /></g>
-      <g id="g1EcoHandLock" data-depth="foreground" opacity="0"><circle cx="677" cy="260" r="25" class="svg-lock-ring" /><circle cx="697" cy="260" r="4" class="svg-status-led" data-channel="safety" /></g>
+      <g id="g1EcoHandCapture" data-depth="foreground" opacity="0"><circle cx="680" cy="268" r="34" class="svg-magnetic-field" /><path d="M666 254l14 14-14 14" class="svg-alignment-key" /></g>
+      <g id="g1EcoHandLock" data-depth="foreground" opacity="0"><circle cx="680" cy="268" r="25" class="svg-lock-ring" /><circle cx="700" cy="268" r="4" class="svg-status-led" data-channel="safety" /></g>
       <g id="g1EcoCalibration" data-depth="foreground" opacity="0">
         <rect x="80" y="98" width="246" height="104" rx="18" class="svg-technical-card" />
         <text x="102" y="127" class="svg-ui-title" textLength="160" lengthAdjust="spacingAndGlyphs">AUTO CALIBRATION</text>
@@ -650,13 +650,23 @@ function createToolEcosystemChapter() {
       const calibrate = phase(t, .64, .72, easeOut);
       const operate = phase(t, .82, .96);
       const armX = 184 * returnToRack - 175 * operate;
-      transform("g1EcoArm", armX, -10 * carry + 4 * operate, 4 * returnToRack - 5 * operate, 243, 312);
-      transform("g1EcoGripper", 184 * returnToRack, -20 * carry, 2.5 * returnToRack, 520, 272);
+      const armY = -10 * carry + 4 * operate;
+      const armRotation = 4 * returnToRack - 5 * operate;
+      const wristLocal = rotatePoint(493, 260, 243, 312, armRotation);
+      const wrist = { x: wristLocal.x + armX, y: wristLocal.y + armY };
+      const gripper = {
+        x: wrist.x + (733 - wrist.x) * dockGripper,
+        y: wrist.y + (263 - wrist.y) * dockGripper
+      };
+      transform("g1EcoArm", armX, armY, armRotation, 243, 312);
+      transform("g1EcoGripper", gripper.x, gripper.y, armRotation * (1 - dockGripper));
       opacity("g1EcoGripper", 1 - dockGripper);
       opacity("g1EcoRackGripper", dockGripper);
       opacity("g1EcoRackLatch", phase(t, .4, .5));
       const handScale = .32;
-      transform("g1EcoHand", (-57 * connectHand - 218 * operate) / handScale, (90 * connectHand + 120 * operate) / handScale, -16 * (1 - connectHand) + 6 * operate, 0, 0, "translate(735 170) scale(-.32 .32)");
+      const handDock = { x: 735, y: 170 };
+      const handDelta = { x: (wrist.x - handDock.x) * connectHand, y: (wrist.y - handDock.y) * connectHand };
+      transform("g1EcoHand", -handDelta.x / handScale, handDelta.y / handScale, -16 * (1 - connectHand) + 6 * operate, 0, 0, "translate(735 170) scale(-.32 .32)");
       opacity("g1EcoHandCapture", phase(t, .51, .58) * (1 - phase(t, .66, .72)));
       opacity("g1EcoHandLock", phase(t, .61, .69) * (1 - phase(t, .8, .86)));
       opacity("g1EcoCalibration", calibrate);
@@ -1213,6 +1223,17 @@ function transform(id, x = 0, y = 0, r = 0, cx = 0, cy = 0, prefix = "") {
   if (!node) return;
   const local = `translate(${x} ${y}) rotate(${r} ${cx} ${cy})`;
   node.setAttribute("transform", prefix ? `${prefix} ${local}` : local);
+}
+
+function rotatePoint(x, y, cx, cy, degrees) {
+  // Mirrors SVG's rotate(angle cx cy), so a tool anchor can follow the animated wrist exactly.
+  const radians = degrees * Math.PI / 180;
+  const dx = x - cx;
+  const dy = y - cy;
+  return {
+    x: cx + dx * Math.cos(radians) - dy * Math.sin(radians),
+    y: cy + dx * Math.sin(radians) + dy * Math.cos(radians)
+  };
 }
 
 function interpolateCameraValue(start, end, amount) { return start + (end - start) * easeInOut(amount); }
