@@ -20,6 +20,7 @@
 - 无人机旋翼、机架、轻量机械臂、空中抓取与飞行扰动示意
 - 十章虚拟摄影机、前中后景构图与统一 Power / Data / Safety / ID / Calibration 状态语言
 - 第一代四章导演模式，以及固定 16:9 的 Presentation Mode 输出视图
+- 确定性章节标题卡与 `PRESENTATION_DELIVERY.md` 屏幕录制准备说明
 - 零件层、载体层、系统层三级智能架构
 - 明暗主题、键盘可访问控件与响应式布局
 - GitHub Pages 自动部署工作流
@@ -38,6 +39,7 @@
 ├── README.md                    项目说明
 ├── PROJECT_CONTEXT.md           产品构想与关键工程原则
 ├── PROJECT_STATUS.md            当前实现状态和下一步路线
+├── PRESENTATION_DELIVERY.md      16:9 演示输出与录制准备
 ├── VISUAL_SYSTEM.md             视觉比例、接口、状态与镜头规范
 ├── CODEX_PROMPT.md              Codex 接管项目的完整提示词
 ├── DEPLOYMENT.md                本地运行与部署说明
