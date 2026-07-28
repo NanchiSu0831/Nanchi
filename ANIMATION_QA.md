@@ -43,6 +43,6 @@ Check `0%`, `25%`, `50%`, `75%`, `100%`, plus every beat that enters `captured`,
 
 ## Milestone G review log
 
-- Baseline created: determine attachment intervals before transform changes.
-- Priority repairs: arm migration chain, aerial arm parentage, aerial inspection tool parentage, and full-body final docking.
-- Final visual review records the required frames and issue-jump positions in `PROJECT_STATUS.md`.
+- Baseline created: attachment intervals were defined before transform changes.
+- Repaired: arm-migration wrist pivot and carrier endpoint, aerial-arm parentage, aerial-inspection tool parentage, upper-limb docking, and full-body final docking.
+- Reviewed locally: all ten chapter selections; priority issue frames at 62%, 70%, 78%, 82%, and 93%; first-generation director entry and manual exit; 1440, 1024, 768, and 390 px layouts.
