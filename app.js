@@ -1246,6 +1246,7 @@ let directorMode = false;
 let directorAdvanceAt = null;
 let presentationMode = false;
 let depthNodes = [];
+let presentationCueChapterId = "";
 
 const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 let reducedMotion = Boolean(motionQuery && motionQuery.matches);
@@ -1352,9 +1353,39 @@ function updatePlayControls() {
   $("presentationButton").setAttribute("aria-label", presentationMode ? "退出演示输出模式" : "进入演示输出模式");
 }
 
+function hidePresentationCue() {
+  const cue = $("presentationCue");
+  if (!cue) return;
+  cue.hidden = true;
+  cue.style.removeProperty("--presentation-cue-opacity");
+  presentationCueChapterId = "";
+}
+
+function updatePresentationCue(t) {
+  const cue = $("presentationCue");
+  const shouldShow = presentationMode && directorMode && activeGeneration === 0 && t <= .13;
+  if (!cue || !shouldShow) {
+    if (cue) cue.hidden = true;
+    return;
+  }
+
+  const chapter = getActiveChapter();
+  if (presentationCueChapterId !== chapter.id) {
+    $("presentationCueIndex").textContent = `第一代 / 第 ${String(activeChapter + 1).padStart(2, "0")} 章`;
+    $("presentationCueTitle").textContent = chapter.title;
+    $("presentationCueText").textContent = chapter.goal;
+    presentationCueChapterId = chapter.id;
+  }
+
+  const cueOpacity = reducedMotion ? 1 : Math.min(phase(t, .012, .032), 1 - phase(t, .085, .13));
+  cue.hidden = false;
+  cue.style.setProperty("--presentation-cue-opacity", String(cueOpacity));
+}
+
 function hideDirectorSummary() { $("directorSummary").hidden = true; }
 
 function showDirectorSummary() {
+  hidePresentationCue();
   $("directorSummary").hidden = false;
   $("sceneStatus").textContent = "第一代完整能力总结";
   $("sceneStatusDot").style.background = "var(--success)";
@@ -1364,6 +1395,7 @@ function exitDirectorMode() {
   if (!directorMode && directorAdvanceAt === null) return;
   directorMode = false;
   directorAdvanceAt = null;
+  hidePresentationCue();
   hideDirectorSummary();
   updatePlayControls();
 }
@@ -1373,6 +1405,7 @@ function setPresentationMode(enabled) {
   document.documentElement.dataset.presentation = String(presentationMode);
   if (!presentationMode) {
     exitDirectorMode();
+    hidePresentationCue();
     stopAnimation();
     updatePlayControls();
     return;
@@ -1448,6 +1481,7 @@ function renderChapter() {
   $("sceneSvgTitle").textContent = `${generation.title} · ${chapter.title}`;
   $("sceneContent").innerHTML = chapter.markup;
   cacheSceneDepthNodes();
+  hidePresentationCue();
   hideDirectorSummary();
   $("issueCount").textContent = `${chapter.issues.length} 个难点`;
 
@@ -1511,6 +1545,7 @@ function setProgress(value) {
   getActiveChapter().animate(t);
   updateSceneCamera(t);
   updateStatus(t);
+  updatePresentationCue(t);
 }
 
 function frame(timestamp) {

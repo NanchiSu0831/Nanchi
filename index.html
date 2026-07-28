@@ -6,7 +6,7 @@
   <meta name="description" content="模块化智能机器人分阶段产品构想与交互可视化" />
   <meta name="theme-color" content="#08111f" />
   <title>Modular Intelligence Robot · 交互可视化</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=presentation-delivery-20260728-3" />
 </head>
 <body>
   <div class="ambient ambient-a"></div>
@@ -157,6 +157,15 @@
               <strong>第一代完整能力已串联</strong>
               <span>接口、工具、跨载体迁移与智能调度已完成演示。</span>
             </div>
+            <div id="presentationCue" class="presentation-cue" role="status" aria-live="polite" hidden>
+              <span id="presentationCueIndex" class="presentation-cue-index"></span>
+              <strong id="presentationCueTitle"></strong>
+              <span id="presentationCueText" class="presentation-cue-text"></span>
+              <span class="presentation-cue-mark" aria-hidden="true"></span>
+            </div>
+            <div id="presentationStamp" class="presentation-stamp" aria-hidden="true">
+              <span>DIRECTOR CUT</span><b>16:9</b><span>REC READY</span>
+            </div>
             <div class="timeline-bar">
               <button id="miniPlay" class="timeline-play" type="button" aria-label="播放或暂停">▶</button>
               <label class="sr-only" for="timeline">动画时间线</label>
@@ -230,6 +239,6 @@
     <p>本版本用于产品叙事与工程路线讨论，不代表已完成的硬件性能。</p>
   </footer>
 
-  <script src="app.js?v=tool-interface-alignment-20260727"></script>
+  <script src="app.js?v=presentation-delivery-20260728-3"></script>
 </body>
 </html>
