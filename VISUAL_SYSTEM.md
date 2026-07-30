@@ -74,6 +74,14 @@ All active state changes need a readable label plus a non-color cue such as line
 - Hotspot rings share that outer layer, so issue jumps remain spatially accurate.
 - Reduced-motion preserves the same framing states while removing oscillatory rotation and pulse effects.
 
+## 9.1 Kinematic continuity
+
+- Every illustrated connection is classified as `approaching`, `captured`, `locked`, `released`, or `calibrating` in `ANIMATION_QA.md`.
+- A locked component must be a descendant of the same carrier/arm transform, or it must derive its position from the same named anchor. Independent offsets are only permitted during an explicitly documented approach or release.
+- A distal link pivots around its proximal joint centre. Wrist, hand, gripper, and payload groups inherit that joint chain rather than estimating a second screen position.
+- Load-bearing shoulder and hip anchors remain the root of an entire detached limb during carrier transfer. The destination carrier may move independently only until capture; after lock it becomes the common parent reference.
+- Camera movement never substitutes for a mechanical transform and must not mask a gap at a locked interface.
+
 ## 10. Presentation Mode
 
 - Uses a fixed 16:9 container with title, chapter kicker, and essential technical status retained.
@@ -90,3 +98,4 @@ All active state changes need a readable label plus a non-color cue such as line
 5. Hotspot ring follows camera framing at its documented issue time.
 6. 1440, 1024, 768, and 390 px layouts remain operable.
 7. Reduced-motion and light theme retain contrast and meaning.
+8. Review the required continuity frames in `ANIMATION_QA.md`; no locked interface may visibly separate.

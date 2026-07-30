@@ -7,6 +7,27 @@ const connectorData = {
   "aerial-light-tool": { title: "轻量飞行工具接口", layers: ["轻量定位", "自保持锁止", "功耗预算", "飞控安全线"] }
 };
 
+// Shared mechanical references. A locked relationship either inherits its parent
+// transform or pivots from one of these anchors; it is never positioned twice.
+const sceneAnchors = Object.freeze({
+  armMigration: {
+    deskShoulder: { x: 194, y: 292 },
+    elbow: { x: 328, y: 220 },
+    wristHinge: { x: 451, y: 253 },
+    mobileShoulder: { x: 705, y: 278 }
+  },
+  aerialCoordination: { carrierInterface: { x: 337, y: 244 } },
+  highAltitude: { carrierInterface: { x: 256, y: 302 } },
+  humanoidBalance: {
+    headNeck: { x: 470, y: 180 },
+    leftShoulder: { x: 370, y: 242 },
+    rightShoulder: { x: 570, y: 242 },
+    leftHip: { x: 415, y: 398 },
+    rightHip: { x: 525, y: 398 }
+  },
+  upperLimb: { torsoShoulder: { x: 492, y: 246 } }
+});
+
 function renderMechanicalJoint({ x, y, radius = 26, type = "elbow", id = "", connectorId = "" }) {
   const identity = id ? ` id="${id}"` : "";
   const interfaceTier = connectorId.includes("aerial") ? "aerial" : type === "shoulder" ? "load" : "tool";
@@ -322,9 +343,17 @@ const sceneLibrary = {
       const lock = phase(t, .75, .84);
       const model = phase(t, .84, .93);
       const calibrate = phase(t, .93, .99);
-      transform("p2ForeLink", 0, 0, 46 * fold * (1 - phase(t, .72, .88)), 328, 220);
-      transform("p2WristLink", 0, 0, -34 * fold * (1 - phase(t, .72, .88)), 548, 226);
-      transform("p2Arm", 511 * transfer, -19 * Math.sin(transfer * Math.PI) - 7 * align, 2.2 * Math.sin(transfer * Math.PI), 194, 292);
+      const carrierDelta = {
+        x: sceneAnchors.armMigration.mobileShoulder.x - sceneAnchors.armMigration.deskShoulder.x,
+        y: sceneAnchors.armMigration.mobileShoulder.y - sceneAnchors.armMigration.deskShoulder.y
+      };
+      const transferX = carrierDelta.x * transfer;
+      const transferY = -19 * Math.sin(transfer * Math.PI) + carrierDelta.y * align;
+      transform("p2ForeLink", 0, 0, 46 * fold * (1 - phase(t, .72, .88)), sceneAnchors.armMigration.elbow.x, sceneAnchors.armMigration.elbow.y);
+      // The wrist link must hinge at its proximal elbow, not at the distal wrist.
+      // It remains inside p2ForeLink so a carrier transfer moves the complete arm as one body.
+      transform("p2WristLink", 0, 0, -34 * fold * (1 - phase(t, .72, .88)), sceneAnchors.armMigration.wristHinge.x, sceneAnchors.armMigration.wristHinge.y);
+      transform("p2Arm", transferX, transferY, 2.2 * Math.sin(transfer * Math.PI), sceneAnchors.armMigration.deskShoulder.x, sceneAnchors.armMigration.deskShoulder.y);
       opacity("p2FoldGuide", fold * (1 - release));
       opacity("p2DeskRelease", release * (1 - phase(t, .58, .66)));
       opacity("p2Capture", phase(t, .62, .72) * (1 - lock));
@@ -332,7 +361,7 @@ const sceneLibrary = {
       opacity("p2Data", model);
       opacity("p2Model", model);
       opacity("p2Frame", calibrate);
-      transform("p2Arm", 511 * transfer, -19 * Math.sin(transfer * Math.PI) - 7 * align, 2.2 * Math.sin(transfer * Math.PI) + calibrate * oscillate(t, 1.1, 4), 194, 292);
+      transform("p2Arm", transferX, transferY, 2.2 * Math.sin(transfer * Math.PI) + calibrate * oscillate(t, 1.1, 4), sceneAnchors.armMigration.deskShoulder.x, sceneAnchors.armMigration.deskShoulder.y);
     }
   },
   aerialCoordination: {
@@ -381,18 +410,18 @@ const sceneLibrary = {
         <circle cx="311" cy="196" r="5" class="svg-accent" /><rect x="330" y="190" width="15" height="12" rx="3" class="svg-metal-soft" /><circle cx="363" cy="196" r="5" class="svg-accent" />
         <path d="M292 217h90M337 181v44" class="svg-detail" opacity=".38" />
         ${renderFlightInterface({ x: 337, y: 244, radius: 25, connectorId: "aerial-light-tool" })}
-      </g>
-      <g id="p3Arm" data-depth="foreground" opacity="0">
-        ${renderFlightInterface({ x: 337, y: 244, radius: 24, connectorId: "aerial-light-tool" })}
-        <rect x="354" y="256" width="124" height="32" rx="15" transform="rotate(23 354 256)" class="svg-metal" />
-        ${renderMechanicalJoint({ x: 473, y: 305, radius: 22, type: "elbow" })}
-        <rect x="492" y="290" width="107" height="30" rx="14" transform="rotate(-10 492 290)" class="svg-metal" />
-        ${renderMechanicalJoint({ x: 601, y: 286, radius: 19, type: "elbow" })}
-        <rect x="620" y="271" width="82" height="28" rx="13" transform="rotate(-17 620 271)" class="svg-metal" />
-        <g id="p3Gripper" transform="translate(705 248)">
-          <circle cx="0" cy="19" r="17" class="svg-accent-stroke" /><circle cx="0" cy="19" r="9" class="svg-joint-inner" />
-          <path d="M14 11l43-20M15 20l48 3M13 29l39 24" class="svg-detail" stroke-width="7" />
-          <circle cx="36" cy="0" r="5" class="svg-joint"/><circle cx="42" cy="22" r="5" class="svg-joint"/><circle cx="31" cy="43" r="5" class="svg-joint"/>
+        <g id="p3Arm" data-depth="foreground" opacity="0">
+          ${renderFlightInterface({ x: 337, y: 244, radius: 24, connectorId: "aerial-light-tool" })}
+          <rect x="354" y="256" width="124" height="32" rx="15" transform="rotate(23 354 256)" class="svg-metal" />
+          ${renderMechanicalJoint({ x: 473, y: 305, radius: 22, type: "elbow" })}
+          <rect x="492" y="290" width="107" height="30" rx="14" transform="rotate(-10 492 290)" class="svg-metal" />
+          ${renderMechanicalJoint({ x: 601, y: 286, radius: 19, type: "elbow" })}
+          <rect x="620" y="271" width="82" height="28" rx="13" transform="rotate(-17 620 271)" class="svg-metal" />
+          <g id="p3Gripper" transform="translate(705 248)">
+            <circle cx="0" cy="19" r="17" class="svg-accent-stroke" /><circle cx="0" cy="19" r="9" class="svg-joint-inner" />
+            <path d="M14 11l43-20M15 20l48 3M13 29l39 24" class="svg-detail" stroke-width="7" />
+            <circle cx="36" cy="0" r="5" class="svg-joint"/><circle cx="42" cy="22" r="5" class="svg-joint"/><circle cx="31" cy="43" r="5" class="svg-joint"/>
+          </g>
         </g>
       </g>
       <g id="p3Vision" data-depth="foreground" opacity="0">
@@ -418,8 +447,10 @@ const sceneLibrary = {
       const travelX = 210 * fly;
       const travelY = -42 * takeoff - 24 * Math.sin(fly * Math.PI);
       const attitude = oscillate(t, 1.8 * takeoff * (1 - recover), 3);
-      transform("p3Drone", travelX, travelY, attitude, 337, 244);
-      transform("p3Arm", travelX + 8 * extend, 80 * (1 - assemble) + travelY + 5 * extend, -9 * (1 - assemble) - 4 * extend + attitude, 337, 244);
+      transform("p3Drone", travelX, travelY, attitude, sceneAnchors.aerialCoordination.carrierInterface.x, sceneAnchors.aerialCoordination.carrierInterface.y);
+      // p3Arm is a child of p3Drone. It can approach the common interface before lock,
+      // then articulation stays rooted at that interface while the aircraft moves.
+      transform("p3Arm", 0, 80 * (1 - assemble), -9 * (1 - assemble) - 4 * extend, sceneAnchors.aerialCoordination.carrierInterface.x, sceneAnchors.aerialCoordination.carrierInterface.y);
       opacity("p3Vision", lockVision);
       opacity("p3Attitude", takeoff);
       opacity("p3Force", extend * (1 - recover));
@@ -503,7 +534,7 @@ const sceneLibrary = {
       </g>
       <g id="p4ModuleLocks" data-depth="foreground" opacity="0"><circle cx="370" cy="242" r="39" class="svg-lock-ring"/><circle cx="570" cy="242" r="39" class="svg-lock-ring"/><circle cx="415" cy="398" r="35" class="svg-lock-ring"/><circle cx="525" cy="398" r="35" class="svg-lock-ring"/></g>
       <g id="p4Network" data-depth="foreground" opacity="0">
-        <path d="M470 164v241M335 242h270M415 424h110" class="svg-cable" />
+        <path d="M470 180v218M370 242h200M415 398h110" class="svg-cable" />
         <text x="605" y="363" class="svg-label">BODY MODEL UPDATED</text>
       </g>
       <g id="p4Balance" data-depth="foreground" opacity="0"><path d="M365 518h210l-52 18H416z" class="svg-balance-zone" /><circle cx="470" cy="410" r="18" class="svg-selection-ring" /><path d="M470 428v94" class="svg-safety-line" /><text x="486" y="447" class="svg-ui-micro">CoG / SUPPORT</text></g>
@@ -522,11 +553,11 @@ const sceneLibrary = {
       const balance = phase(t, .72, .88);
       const network = phase(t, .88, .97);
       const a = approach;
-      transform("p4Head", 0, -110 * (1 - a), 0, 0, 0, "translate(416 72)");
-      transform("p4LeftArm", -190 * (1 - a), 0, 0, 335, 242);
-      transform("p4RightArm", 190 * (1 - a), 0, 0, 605, 242);
-      transform("p4LeftLeg", -80 * (1 - a), 100 * (1 - a), 0, 415, 424);
-      transform("p4RightLeg", 80 * (1 - a), 100 * (1 - a), 0, 525, 424);
+      transform("p4Head", 0, -110 * (1 - a) + 7 * a, 0, 0, 0, "translate(416 72)");
+      transform("p4LeftArm", -190 * (1 - a) + 35 * a, 0, 0, sceneAnchors.humanoidBalance.leftShoulder.x, sceneAnchors.humanoidBalance.leftShoulder.y);
+      transform("p4RightArm", 190 * (1 - a) - 35 * a, 0, 0, sceneAnchors.humanoidBalance.rightShoulder.x, sceneAnchors.humanoidBalance.rightShoulder.y);
+      transform("p4LeftLeg", -80 * (1 - a), 100 * (1 - a) - 26 * a, 0, sceneAnchors.humanoidBalance.leftHip.x, sceneAnchors.humanoidBalance.leftHip.y);
+      transform("p4RightLeg", 80 * (1 - a) - a, 100 * (1 - a) - 26 * a, 0, sceneAnchors.humanoidBalance.rightHip.x, sceneAnchors.humanoidBalance.rightHip.y);
       opacity("p4ModuleLocks", lock);
       opacity("p4Network", model);
       opacity("p4Balance", balance);
@@ -964,8 +995,12 @@ function createHighAltitudeGraspChapter() {
         <rect x="128" y="234" width="176" height="62" rx="24" class="svg-metal" /><path d="M148 242l-66-46M284 242l66-46M148 288l-66 46M284 288l66 46" class="svg-detail" stroke-width="6" />
         <ellipse id="g2hiRotorNW" cx="76" cy="190" rx="56" ry="9" class="svg-rotor svg-rotor-active" /><ellipse id="g2hiRotorNE" cx="356" cy="190" rx="56" ry="9" class="svg-rotor svg-rotor-active" /><ellipse id="g2hiRotorSW" cx="76" cy="340" rx="56" ry="9" class="svg-rotor svg-rotor-active" /><ellipse id="g2hiRotorSE" cx="356" cy="340" rx="56" ry="9" class="svg-rotor svg-rotor-active" />
         <rect x="178" y="250" width="74" height="16" rx="8" class="svg-sensor-window" />
+        <g id="g2hiTool" data-depth="foreground">
+          ${renderFlightInterface({ x: 256, y: 302, radius: 19, id: "g2hiToolInterface" })}
+          <rect x="271" y="293" width="110" height="25" rx="12" class="svg-metal" />
+          <path d="M372 298l34-13M374 305l39 2M372 312l31 15" class="svg-detail" stroke-width="6" />
+        </g>
       </g>
-      <g id="g2hiTool" data-depth="foreground">${renderFlightInterface({ x: 256, y: 302, radius: 19, id: "g2hiToolInterface" })}<rect x="271" y="293" width="110" height="25" rx="12" class="svg-metal" /><path d="M372 298l34-13M374 305l39 2M372 312l31 15" class="svg-detail" stroke-width="6" /></g>
       <g id="g2hiVision" data-depth="foreground" opacity="0"><path d="M242 257L812 181" class="svg-data-line" /><circle cx="812" cy="181" r="60" class="svg-selection-ring" /><text x="558" y="143" class="svg-ui-title">VISION SERVO / LOCK</text></g>
       <g id="g2hiContact" data-depth="foreground" opacity="0"><path d="M697 290c47 31 76 29 107-4" class="svg-danger" /><text x="598" y="372" class="svg-ui-micro">CONTACT FORCE · PROTECTED GRASP</text></g>
       <g id="g2hiRetreat" data-depth="foreground" opacity="0"><path d="M520 390h130" class="svg-safety-line" /><path d="M638 382l14 8-14 8" class="svg-safety-line" /><text x="507" y="414" class="svg-ui-micro">CONTROLLED RETREAT</text></g>
@@ -979,7 +1014,9 @@ function createHighAltitudeGraspChapter() {
       const travelX = 390 * approach - 110 * retreat;
       const travelY = -38 * approach + 24 * retreat;
       transform("g2hiDrone", travelX, travelY, oscillate(t, 1.5 * approach, 3), 216, 265);
-      transform("g2hiTool", travelX + 16 * extend, travelY + 5 * extend, -5 * extend, 256, 302);
+      // The light tool is carried by the aircraft from frame zero. Its operation
+      // is an articulated reach about the shared flight-interface anchor.
+      transform("g2hiTool", 0, 0, -5 * extend, sceneAnchors.highAltitude.carrierInterface.x, sceneAnchors.highAltitude.carrierInterface.y);
       opacity("g2hiVision", scan);
       opacity("g2hiContact", extend * (1 - retreat));
       opacity("g2hiRetreat", retreat);
@@ -1026,7 +1063,9 @@ function createUpperLimbChapter() {
       const lock = phase(t, .34, .52);
       const model = phase(t, .54, .74);
       const selfCheck = phase(t, .82, .98);
-      transform("g3ulArm", -51 * (1 - approach), 14 * (1 - approach), -7 * (1 - approach) + oscillate(t, selfCheck * 1.5, 3), 543, 246);
+      // The illustrated shoulder begins to the right of the torso and resolves
+      // exactly onto the torso load interface before lock and self-check.
+      transform("g3ulArm", -51 * approach, 14 * (1 - approach), -7 * (1 - approach) + oscillate(t, selfCheck * 1.5, 3), sceneAnchors.upperLimb.torsoShoulder.x, sceneAnchors.upperLimb.torsoShoulder.y);
       opacity("g3ulCapture", phase(t, .24, .39) * (1 - lock));
       opacity("g3ulLock", lock);
       opacity("g3ulModel", model);
@@ -1207,6 +1246,7 @@ let directorMode = false;
 let directorAdvanceAt = null;
 let presentationMode = false;
 let depthNodes = [];
+let presentationCueChapterId = "";
 
 const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 let reducedMotion = Boolean(motionQuery && motionQuery.matches);
@@ -1313,9 +1353,39 @@ function updatePlayControls() {
   $("presentationButton").setAttribute("aria-label", presentationMode ? "退出演示输出模式" : "进入演示输出模式");
 }
 
+function hidePresentationCue() {
+  const cue = $("presentationCue");
+  if (!cue) return;
+  cue.hidden = true;
+  cue.style.removeProperty("--presentation-cue-opacity");
+  presentationCueChapterId = "";
+}
+
+function updatePresentationCue(t) {
+  const cue = $("presentationCue");
+  const shouldShow = presentationMode && directorMode && activeGeneration === 0 && t <= .13;
+  if (!cue || !shouldShow) {
+    if (cue) cue.hidden = true;
+    return;
+  }
+
+  const chapter = getActiveChapter();
+  if (presentationCueChapterId !== chapter.id) {
+    $("presentationCueIndex").textContent = `第一代 / 第 ${String(activeChapter + 1).padStart(2, "0")} 章`;
+    $("presentationCueTitle").textContent = chapter.title;
+    $("presentationCueText").textContent = chapter.goal;
+    presentationCueChapterId = chapter.id;
+  }
+
+  const cueOpacity = reducedMotion ? 1 : Math.min(phase(t, .012, .032), 1 - phase(t, .085, .13));
+  cue.hidden = false;
+  cue.style.setProperty("--presentation-cue-opacity", String(cueOpacity));
+}
+
 function hideDirectorSummary() { $("directorSummary").hidden = true; }
 
 function showDirectorSummary() {
+  hidePresentationCue();
   $("directorSummary").hidden = false;
   $("sceneStatus").textContent = "第一代完整能力总结";
   $("sceneStatusDot").style.background = "var(--success)";
@@ -1325,6 +1395,7 @@ function exitDirectorMode() {
   if (!directorMode && directorAdvanceAt === null) return;
   directorMode = false;
   directorAdvanceAt = null;
+  hidePresentationCue();
   hideDirectorSummary();
   updatePlayControls();
 }
@@ -1334,6 +1405,7 @@ function setPresentationMode(enabled) {
   document.documentElement.dataset.presentation = String(presentationMode);
   if (!presentationMode) {
     exitDirectorMode();
+    hidePresentationCue();
     stopAnimation();
     updatePlayControls();
     return;
@@ -1409,6 +1481,7 @@ function renderChapter() {
   $("sceneSvgTitle").textContent = `${generation.title} · ${chapter.title}`;
   $("sceneContent").innerHTML = chapter.markup;
   cacheSceneDepthNodes();
+  hidePresentationCue();
   hideDirectorSummary();
   $("issueCount").textContent = `${chapter.issues.length} 个难点`;
 
@@ -1472,6 +1545,7 @@ function setProgress(value) {
   getActiveChapter().animate(t);
   updateSceneCamera(t);
   updateStatus(t);
+  updatePresentationCue(t);
 }
 
 function frame(timestamp) {
